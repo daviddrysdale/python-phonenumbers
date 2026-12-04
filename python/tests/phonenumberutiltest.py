@@ -403,6 +403,13 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
                          phonenumberutil._normalize(inputNumber),
                          msg="Conversion did not correctly replace non-latin digits")
 
+    def testNormaliseLongNumericInputDoesNotThrow(self):
+        inputNumber = "+"
+        for i in range(5000):
+            inputNumber += "1"
+        # Should not throw StackOverflowError and correctly normalize digits.
+        self.assertEqual(5000, len(phonenumberutil._normalize(inputNumber)))
+
     def testNormaliseStripAlphaCharacters(self):
         inputNumber = "034-56&+a#234"
         expectedOutput = "03456234"

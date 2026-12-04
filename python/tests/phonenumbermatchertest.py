@@ -268,6 +268,17 @@ class PhoneNumberMatcherTest(TestMetadataTestCase):
         candidate = "49/69/2013"
         self.assertTrue(phonenumbermatcher._contains_more_than_one_slash_in_national_number(number, candidate))
 
+    def testAllNumberGroupsRemainGroupedCountryCodeNotInCandidate(self):
+        # Constructed case: the country code source claims the candidate began with an explicit
+        # country calling code, but the literal digits of that code ("44") do not actually occur in
+        # the candidate text. Previously this desynced fromIndex (indexOf returns -1, and -1 plus the
+        # country code's length was used as a starting position instead of being treated as "not
+        # found"), which made a grouping match that should succeed incorrectly return false.
+        number = PhoneNumber(country_code=44, country_code_source=CountryCodeSource.FROM_NUMBER_WITH_PLUS_SIGN)
+        candidate = "020 7031 3000"
+        formatted_number_groups = ["020", "7031", "3000"]
+        self.assertTrue(phonenumbermatcher._all_number_groups_remain_grouped(number, candidate, formatted_number_groups))
+
     # See PhoneNumberUtilTest.testParseNationalNumber().
     def testFindNationalNumber(self):
         # same cases as in testParseNationalNumber
@@ -858,6 +869,33 @@ class PhoneNumberMatcherTest(TestMetadataTestCase):
         except Exception:
             # Success
             pass
+
+    def testTimeStampsSuffixAndLargeInput(self):
+        text_with_timestamp_and_number = "2014-01-02 08:00 and 2014-01-02 08:59 Call 415-666-7777"
+        iterator = PhoneNumberMatcher(text_with_timestamp_and_number, "US")
+        match = iterator.next()
+        self.assertMatchProperties(match, text_with_timestamp_and_number, "415-666-7777", "US")
+        self.assertFalse(iterator.has_next())
+
+        # Timestamp-like candidates at the end of the input, with fewer than 3 trailing chars, or
+        # with a non-matching suffix are still returned.
+        self.assertMatchProperties(PhoneNumberMatcher("2012-01-02 08", "US").next(), "2012-01-02 08", "2012-01-02 08", "US")
+        self.assertMatchProperties(PhoneNumberMatcher("2012-01-02 08:", "US").next(), "2012-01-02 08:", "2012-01-02 08", "US")
+        self.assertMatchProperties(PhoneNumberMatcher("2012-01-02 08:0", "US").next(), "2012-01-02 08:0", "2012-01-02 08", "US")
+        self.assertMatchProperties(PhoneNumberMatcher("2012-01-02 08:60", "US").next(), "2012-01-02 08:60", "2012-01-02 08", "US")
+        self.assertMatchProperties(PhoneNumberMatcher("2012-01-02 08 PM", "US").next(), "2012-01-02 08 PM", "2012-01-02 08", "US")
+
+        # Many timestamp-like candidates in a large input.
+        repeated_timestamps = ""
+        for i in range(20000):
+            repeated_timestamps += "2014-01-02 08:00, "
+
+        repeated_timestamps += "415-666-7777"
+        large_text = repeated_timestamps
+        large_text_iterator = PhoneNumberMatcher(large_text, "US")
+        large_text_match = large_text_iterator.next()
+        self.assertMatchProperties(large_text_match, large_text, "415-666-7777", "US")
+        self.assertFalse(large_text_iterator.has_next())
 
     def assertEqualRange(self, text, index, start, end):
         """Asserts that another number can be found in text starting at index, and that
