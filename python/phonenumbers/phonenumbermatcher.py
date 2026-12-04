@@ -250,7 +250,9 @@ def _all_number_groups_remain_grouped(numobj, normalized_candidate, formatted_nu
     if numobj.country_code_source != CountryCodeSource.FROM_DEFAULT_COUNTRY:
         # First skip the country code if the normalized candidate contained it.
         country_code = str(numobj.country_code)
-        from_index = normalized_candidate.find(country_code) + len(country_code)
+        country_code_index = normalized_candidate.find(country_code)
+        if country_code_index >= 0:
+            from_index = country_code_index + len(country_code)
     # Check each group of consecutive digits are not broken into separate
     # groupings in the candidate string.
     for ii, formatted_number_group in enumerate(formatted_number_groups):
@@ -583,8 +585,8 @@ class PhoneNumberMatcher(object):
 
         # Skip potential time-stamps.
         if _TIME_STAMPS.search(candidate):
-            following_text = self.text[offset + len(candidate):]
-            if _TIME_STAMPS_SUFFIX.match(following_text):
+            following_start = offset + len(candidate)
+            if _TIME_STAMPS_SUFFIX.match(self.text[following_start:]):
                 return None
 
         # Try to come up with a valid match given the entire candidate.

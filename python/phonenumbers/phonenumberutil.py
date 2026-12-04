@@ -252,11 +252,6 @@ _SECOND_NUMBER_START_PATTERN = re.compile(_SECOND_NUMBER_START)
 _UNWANTED_END_CHARS = u(r"(?u)(?:_|[^#\w])+$")
 _UNWANTED_END_CHAR_PATTERN = re.compile(_UNWANTED_END_CHARS)
 
-# We use this pattern to check if the phone number has at least three letters
-# in it - if so, then we treat it as a number where some phone-number digits
-# are represented by letters.
-_VALID_ALPHA_PHONE_PATTERN = re.compile(u("(?:.*?[A-Za-z]){3}.*"))
-
 # Regular expression of viable phone numbers. This is location
 # independent. Checks we have at least three leading digits, and only valid
 # punctuation, alpha characters and digits in the phone number. Does not
@@ -726,8 +721,7 @@ def _normalize(number):
 
     Returns the normalized string version of the phone number.
     """
-    m = fullmatch(_VALID_ALPHA_PHONE_PATTERN, number)
-    if m:
+    if _has_at_least_three_alpha_chars(number):
         return _normalize_helper(number, _ALPHA_PHONE_MAPPINGS, True)
     else:
         return normalize_digits_only(number)
