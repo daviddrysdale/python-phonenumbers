@@ -2949,6 +2949,7 @@ data = {
  '504270':{'en': 'Olancho'},
  '5042720':{'en': u('Comayagua/Choluteca/El Para\u00edso/Valle/La Paz/Olancho/Intibuc\u00e1/')},
  '5042721':{'en': u('Comayagua/Francisco Moraz\u00e1n')},
+ '504275':{'en': u('El Para\u00edso')},
  '5042764':{'en': 'Amarat/Marcala'},
  '5042766':{'en': u('Valle De \u00c1ngeles')},
  '5042767':{'en': 'Ojojona'},
@@ -10018,5 +10019,4 @@ data = {
  '55493334':{'en': 'Saudades - SC', 'pt': 'Saudades - SC'},
  '55493335':{'en': 'Planalto Alegre - SC', 'pt': 'Planalto Alegre - SC'},
  '55493336':{'en': u('Guatamb\u00fa - SC'), 'pt': u('Guatamb\u00fa - SC')},
- '55493337':{'en': u('Jardin\u00f3polis - SC'), 'pt': u('Jardin\u00f3polis - SC')},
 }

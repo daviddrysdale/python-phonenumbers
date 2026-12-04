@@ -19,6 +19,14 @@ from ..util import u
 # limitations under the License.
 
 data = {
+ '553199639':{'en': 'Telemig Celular'},
+ '553199641':{'en': 'Telemig Celular'},
+ '553199642':{'en': 'Telemig Celular'},
+ '553199643':{'en': 'Telemig Celular'},
+ '553199644':{'en': 'Telemig Celular'},
+ '553199645':{'en': 'Telemig Celular'},
+ '553199646':{'en': 'Telemig Celular'},
+ '553199647':{'en': 'Telemig Celular'},
  '553199648':{'en': 'Telemig Celular'},
  '553199649':{'en': 'Telemig Celular'},
  '553199651':{'en': 'Telemig Celular'},
@@ -10011,12 +10019,4 @@ data = {
  '5699963':{'en': 'Movistar'},
  '5699964':{'en': 'Movistar'},
  '5699965':{'en': 'Entel'},
- '5699966':{'en': 'Entel'},
- '5699967':{'en': 'Entel'},
- '5699968':{'en': 'Entel'},
- '5699969':{'en': 'Entel'},
- '5699970':{'en': 'Movistar'},
- '5699971':{'en': 'Movistar'},
- '5699972':{'en': 'Movistar'},
- '5699973':{'en': 'Movistar'},
 }

@@ -19,6 +19,7 @@ from ..util import u
 # limitations under the License.
 
 data = {
+ '9171844':{'en': 'Bhandara, Maharashtra'},
  '9171845':{'en': 'Bhandara, Maharashtra'},
  '9171846':{'en': 'Bhandara, Maharashtra'},
  '9171847':{'en': 'Bhandara, Maharashtra'},

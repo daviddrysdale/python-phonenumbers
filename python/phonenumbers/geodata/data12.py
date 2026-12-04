@@ -19,6 +19,7 @@ from ..util import u
 # limitations under the License.
 
 data = {
+ '61753003':{'en': 'Woodbine'},
  '61753004':{'en': 'Ballugan'},
  '61753005':{'en': 'Gunalda'},
  '61753006':{'en': 'Gympie'},
@@ -10018,5 +10019,4 @@ data = {
  '61885894':{'en': 'Lowbank'},
  '61885895':{'en': 'Yankalilla'},
  '61885897':{'en': 'Mantung'},
- '61885898':{'en': 'Mantung'},
 }

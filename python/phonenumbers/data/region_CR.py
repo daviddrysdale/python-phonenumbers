@@ -8,6 +8,6 @@ PHONE_METADATA_CR = PhoneMetadata(id='CR', country_code=506, international_prefi
     toll_free=PhoneNumberDesc(national_number_pattern='800\\d{7}', example_number='8001234567', possible_length=(10,)),
     premium_rate=PhoneNumberDesc(national_number_pattern='90[059]\\d{7}', example_number='9001234567', possible_length=(10,)),
     voip=PhoneNumberDesc(national_number_pattern='(?:2(?:00[0-3]|10[0-6])|4\\d{3}|5100)\\d{4}', example_number='40001234', possible_length=(8,)),
-    national_prefix_for_parsing='(19(?:0[0-2468]|1[09]|20|66|77|99))',
+    national_prefix_for_parsing='(19(?:0[01589]|1[129]|20|5[45]|6[56]|75|88|99))',
     number_format=[NumberFormat(pattern='(\\d{4})(\\d{4})', format='\\1 \\2', leading_digits_pattern=['[2-7]|8[3-9]'], domestic_carrier_code_formatting_rule='$CC \\1'),
         NumberFormat(pattern='(\\d{3})(\\d{3})(\\d{4})', format='\\1-\\2-\\3', leading_digits_pattern=['[89]'], domestic_carrier_code_formatting_rule='$CC \\1')])

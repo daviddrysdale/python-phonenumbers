@@ -19,6 +19,7 @@ from ..util import u
 # limitations under the License.
 
 data = {
+ '61728016':{'en': 'Cleveland'},
  '61728017':{'en': 'Ipswich'},
  '61728018':{'en': 'Beenleigh'},
  '61728019':{'en': 'Cleveland'},
@@ -10018,5 +10019,4 @@ data = {
  '61753000':{'en': 'Rosevale'},
  '61753001':{'en': 'Rosewood'},
  '61753002':{'en': 'Thornton'},
- '61753003':{'en': 'Woodbine'},
 }

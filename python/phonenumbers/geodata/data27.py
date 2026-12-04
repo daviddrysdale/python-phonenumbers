@@ -19,6 +19,7 @@ from ..util import u
 # limitations under the License.
 
 data = {
+ '861883846':{'en': 'Xuchang, Henan', 'zh': u('\u6cb3\u5357\u7701\u8bb8\u660c\u5e02')},
  '861883847':{'en': 'Xuchang, Henan', 'zh': u('\u6cb3\u5357\u7701\u8bb8\u660c\u5e02')},
  '861883848':{'en': 'Pingdingshan, Henan', 'zh': u('\u6cb3\u5357\u7701\u5e73\u9876\u5c71\u5e02')},
  '861883849':{'en': 'Pingdingshan, Henan', 'zh': u('\u6cb3\u5357\u7701\u5e73\u9876\u5c71\u5e02')},
@@ -10018,5 +10019,4 @@ data = {
  '9171837':{'en': 'Tumsar, Maharashtra'},
  '9171842':{'en': 'Bhandara, Maharashtra'},
  '9171843':{'en': 'Bhandara, Maharashtra'},
- '9171844':{'en': 'Bhandara, Maharashtra'},
 }
