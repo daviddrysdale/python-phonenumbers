@@ -34,17 +34,17 @@ unique).
 >>> import phonenumbers
 >>> x = phonenumbers.parse("+442083661177", None)
 >>> print(x)
-Country Code: 44 National Number: 2083661177 Leading Zero: False
+Country Code: 44 National Number: 2083661177
 >>> type(x)
 <class 'phonenumbers.phonenumber.PhoneNumber'>
 >>> y = phonenumbers.parse("020 8366 1177", "GB")
 >>> print(y)
-Country Code: 44 National Number: 2083661177 Leading Zero: False
+Country Code: 44 National Number: 2083661177
 >>> x == y
 True
 >>> z = phonenumbers.parse("00 1 650 253 2222", "GB")  # as dialled from GB, not a GB number
 >>> print(z)
-Country Code: 1 National Number: 6502532222 Leading Zero(s): False
+Country Code: 1 National Number: 6502532222
 ```
 
 The `PhoneNumber` object that `parse` produces typically still needs to be validated, to check whether
@@ -54,14 +54,14 @@ in an assigned exchange).
 ```pycon
 >>> z = phonenumbers.parse("+120012301", None)
 >>> print(z)
-Country Code: 1 National Number: 20012301 Leading Zero: False
+Country Code: 1 National Number: 20012301
 >>> phonenumbers.is_possible_number(z)  # too few digits for USA
 False
 >>> phonenumbers.is_valid_number(z)
 False
 >>> z = phonenumbers.parse("+12001230101", None)
 >>> print(z)
-Country Code: 1 National Number: 2001230101 Leading Zero: False
+Country Code: 1 National Number: 2001230101
 >>> phonenumbers.is_possible_number(z)
 True
 >>> phonenumbers.is_valid_number(z)  # NPA 200 not used
@@ -108,11 +108,11 @@ applied as the user types.   The `AsYouTypeFormatter` object allows this.
 >>> formatter.input_digit("0")
 '650'
 >>> formatter.input_digit("2")
-'650 2'
+'650-2'
 >>> formatter.input_digit("5")
-'650 25'
+'650-25'
 >>> formatter.input_digit("3")
-'650 253'
+'650-253'
 >>> formatter.input_digit("2")
 '650-2532'
 >>> formatter.input_digit("2")
@@ -175,7 +175,7 @@ belongs to.
 >>> from phonenumbers import timezone
 >>> gb_number = phonenumbers.parse("+447986123456", "GB")
 >>> timezone.time_zones_for_number(gb_number)
-('Atlantic/Reykjavik', 'Europe/London')
+('Europe/Guernsey', 'Europe/Isle_of_Man', 'Europe/Jersey', 'Europe/London')
 ```
 
 For more information about the other functionality available from the library, look in the unit tests or in the original
