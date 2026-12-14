@@ -201,6 +201,25 @@ class PhoneNumberGeocoderTest(unittest.TestCase):
         finally:
             del TEST_GEOCODE_DATA['12123']
 
+    def testRequestedLanguageWinsOverLongerPrefix(self):
+        # Python version extra test - Java looks up the longest prefix in the
+        # requested language first, and only falls back to English if that
+        # language has no match at all.
+        # '1650960' only has English, but '1650' has German.
+        self.assertEqual("Kalifornien",
+                         description_for_number(US_NUMBER2, _GERMAN))
+        # Same for zh_TW (mapped to zh_Hant): the shorter zh_Hant prefix wins
+        # over a longer prefix that only has simplified Chinese.
+        TEST_GEOCODE_DATA['8862'] = {'zh_Hant': u("Hant-specific")}
+        TEST_GEOCODE_DATA['88622'] = {'zh': u("Chinese")}
+        try:
+            tw_number = FrozenPhoneNumber(country_code=886, national_number=221234567)
+            self.assertEqual("Hant-specific",
+                             description_for_number(tw_number, "zh", region="TW"))
+        finally:
+            del TEST_GEOCODE_DATA['8862']
+            del TEST_GEOCODE_DATA['88622']
+
     def testCoverage(self):
         # Python version extra tests
         invalid_number = PhoneNumber(country_code=210, national_number=123456)

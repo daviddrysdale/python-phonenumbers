@@ -26,34 +26,27 @@ def _full_locale(lang, script, region):
         return lang
 
 
-def _find_lang(langdict, lang, script, region):
-    """Return the entry in the dictionary for the given language information."""
-    # Check if we should map this to a different locale.
+def _lang_keys(lang, script, region):
+    """Return the language keys to look for, best match first."""
+    keys = []
     full_locale = _full_locale(lang, script, region)
-    if (full_locale in _LOCALE_NORMALIZATION_MAP and
-        _LOCALE_NORMALIZATION_MAP[full_locale] in langdict):
-        return langdict[_LOCALE_NORMALIZATION_MAP[full_locale]]
+    # Check if we should map this to a different locale.
+    if full_locale in _LOCALE_NORMALIZATION_MAP:
+        keys.append(_LOCALE_NORMALIZATION_MAP[full_locale])
     # First look for the full locale
-    if full_locale in langdict:
-        return langdict[full_locale]
+    keys.append(full_locale)
     # Then look for lang, script as a combination
     if script is not None:
-        lang_script = "%s_%s" % (lang, script)
-        if lang_script in langdict:
-            return langdict[lang_script]
+        keys.append("%s_%s" % (lang, script))
     # Next look for lang, region as a combination
     if region is not None:
-        lang_region = "%s_%s" % (lang, region)
-        if lang_region in langdict:
-            return langdict[lang_region]
+        keys.append("%s_%s" % (lang, region))
     # Fall back to bare language code lookup
-    if lang in langdict:
-        return langdict[lang]
+    keys.append(lang)
     # Possibly fall back to english
     if _may_fall_back_to_english(lang):
-        return langdict.get("en", None)
-    else:
-        return None
+        keys.append("en")
+    return keys
 
 
 def _prefix_description_for_number(data, longest_prefix, numobj, lang, script=None, region=None):
@@ -77,13 +70,18 @@ def _prefix_description_for_number(data, longest_prefix, numobj, lang, script=No
         # Can only hit this arm if there's an internal error in the rest of
         # the library
         raise Exception("Expect E164 number to start with +")
+    # Each prefix present in the data maps language info to location name;
+    # collect them from the longest (most specific) prefix to the shortest.
+    langdicts = []
     for prefix_len in range(longest_prefix, 0, -1):
         prefix = e164_num[1:(1 + prefix_len)]
         if prefix in data:
-            # This prefix is present in the geocoding data, as a dictionary
-            # mapping language info to location name.
-            name = _find_lang(data[prefix], lang, script, region)
-            if name is not None:
-                return name
-            # Language not available for this prefix; try a less-specific (shorter) prefix.
+            langdicts.append(data[prefix])
+    # As in Java, the language is chosen first, and then the longest prefix
+    # that has it: a longer prefix that only has a fallback language (such as
+    # English) must not hide a shorter prefix in the requested language.
+    for key in _lang_keys(lang, script, region):
+        for langdict in langdicts:
+            if key in langdict:
+                return langdict[key]
     return U_EMPTY_STRING
