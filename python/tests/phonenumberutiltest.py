@@ -753,7 +753,7 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
                          str(arNumber))
         self.assertEqual("PhoneNumber(country_code=54, national_number=91234125678, extension=None, "
                          "italian_leading_zero=None, number_of_leading_zeros=None, "
-                         "country_code_source=0, preferred_domestic_carrier_code='19')",
+                         "raw_input=None, country_code_source=0, preferred_domestic_carrier_code='19')",
                          repr(arNumber))
         # When the preferred_domestic_carrier_code is present (even when it is
         # just a space), use it instead of the default carrier code passed in.
@@ -3185,7 +3185,7 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
             self.fail("Expected exception on __delattr__")
         except TypeError:
             pass
-        self.assertEqual(repr(frozen1), "FrozenPhoneNumber(country_code=39, national_number=236618300, extension=None, italian_leading_zero=True, number_of_leading_zeros=None, country_code_source=0, preferred_domestic_carrier_code=None)")
+        self.assertEqual(repr(frozen1), "FrozenPhoneNumber(country_code=39, national_number=236618300, extension=None, italian_leading_zero=True, number_of_leading_zeros=None, raw_input=None, country_code_source=0, preferred_domestic_carrier_code=None)")
 
     def testMetadataImmutable(self):
         desc = PhoneNumberDesc(national_number_pattern="\\d{4,8}")
