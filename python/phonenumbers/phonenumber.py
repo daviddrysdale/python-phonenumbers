@@ -227,15 +227,19 @@ class PhoneNumber(UnicodeMixin):
         return not self.__eq__(other)
 
     def __repr__(self):
+        raw_input = ("" if self.raw_input is None
+                     else "raw_input=%s, " % rpr(self.raw_input))
         return (unicod("%s(country_code=%s, national_number=%s, extension=%s, " +
                        "italian_leading_zero=%s, number_of_leading_zeros=%s, " +
-                       "country_code_source=%s, preferred_domestic_carrier_code=%s)") %
+                       "%scountry_code_source=%s, " +
+                       "preferred_domestic_carrier_code=%s)") %
                 (type(self).__name__,
                  self.country_code,
                  self.national_number,
                  rpr(self.extension),
                  self.italian_leading_zero,
                  self.number_of_leading_zeros,
+                 raw_input,
                  self.country_code_source,
                  rpr(self.preferred_domestic_carrier_code)))
 

@@ -130,6 +130,21 @@ class PhoneNumberTest(unittest.TestCase):
         other.merge_from(full_number)
         self.assertEqual(other, full_number)
 
+    def testReprIncludesRawInput(self):
+        # Python version extra test: __repr__ is constructor-shaped, so it
+        # must include every field that __eq__ compares, including raw_input,
+        # otherwise eval(repr(number)) is not equal to number.
+        full_number = PhoneNumber(country_code=44, national_number=7912345678, extension=123,
+                                  italian_leading_zero=True, number_of_leading_zeros=3,
+                                  raw_input="+440007912345678 ext 123",
+                                  country_code_source=CountryCodeSource.FROM_NUMBER_WITH_PLUS_SIGN,
+                                  preferred_domestic_carrier_code="7912")
+        self.assertEqual(eval(repr(full_number)), full_number)
+        frozen_number = FrozenPhoneNumber(full_number)
+        self.assertEqual(eval(repr(frozen_number)), frozen_number)
+        self.assertNotIn("raw_input", repr(PhoneNumber(country_code=44,
+                                                       national_number=7912345678)))
+
     def testFrozenPhoneNumber(self):
         # Python version extra tests
         gb_mobile = PhoneNumber(country_code=44, national_number=7912345678)
