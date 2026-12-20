@@ -142,6 +142,8 @@ class PhoneNumberTest(unittest.TestCase):
         self.assertEqual(eval(repr(full_number)), full_number)
         frozen_number = FrozenPhoneNumber(full_number)
         self.assertEqual(eval(repr(frozen_number)), frozen_number)
+        self.assertNotIn("raw_input", repr(PhoneNumber(country_code=44,
+                                                       national_number=7912345678)))
 
     def testFrozenPhoneNumber(self):
         # Python version extra tests
