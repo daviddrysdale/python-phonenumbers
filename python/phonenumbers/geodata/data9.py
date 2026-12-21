@@ -7942,7 +7942,7 @@ data = {
  '617459975':{'en': 'Glenhope'},
  '617459976':{'en': 'Goombi'},
  '617459977':{'en': 'Goombungee'},
- '617459978':{'en': 'Goondiwindi'},
+ '617459978':{'en': 'Toowoomba'},
  '617459979':{'en': 'Greenmount'},
  '617459980':{'en': 'Guluguba'},
  '617459981':{'en': 'Haddon'},
