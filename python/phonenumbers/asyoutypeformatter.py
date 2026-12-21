@@ -600,9 +600,12 @@ class AsYouTypeFormatter(object):
             self._last_match_position = digit_match.start()
             return self._formatting_template[:self._last_match_position + 1]
         else:
-            if len(self._possible_formats) == 1:
+            if len(self._possible_formats) == 1 and len(self._formatting_template) > 0:
                 # More digits are entered than we could handle, and there are
-                # no other valid patterns to try.
+                # no other valid patterns to try. When formattingTemplate is
+                # empty (e.g. after extracting a prefix and returning early on
+                # an exact match), leave ableToFormat true so the caller can
+                # match or build a template for the remaining pattern.
                 self._able_to_format = False
             # else, we just reset the formatting pattern.
             self._current_formatting_pattern = U_EMPTY_STRING

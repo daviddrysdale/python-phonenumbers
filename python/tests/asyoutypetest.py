@@ -1174,6 +1174,38 @@ class AsYouTypeFormatterTest(TestMetadataTestCase):
         self.assertEqual("+869881234", formatter.input_digit('4'))
         self.assertEqual("+8698812345", formatter.input_digit('5'))
 
+    def testAYTFAndRememberPositionAfterLateIddExtraction(self):
+        formatter = AsYouTypeFormatter("CL")
+
+        # Matches CL's 11-digit domestic format before the 4-digit IDD "1230" is extracted.
+        self.assertEqual("1", formatter.input_digit('1'))
+        self.assertEqual("12", formatter.input_digit('2'))
+        self.assertEqual("123", formatter.input_digit('3'))
+        self.assertEqual("1230", formatter.input_digit('0'))
+        self.assertEqual("1230 4", formatter.input_digit('4'))
+        self.assertEqual("1230 49", formatter.input_digit('9'))
+        self.assertEqual("1230 492", formatter.input_digit('2'))
+        self.assertEqual("1230 492 0", formatter.input_digit('0'))
+        self.assertEqual("1230 492 01", formatter.input_digit('1'))
+        self.assertEqual("1230 492 012", formatter.input_digit('2'))
+        self.assertEqual("1230 492 0123", formatter.input_digit('3'))
+        # Overflows the 11-digit domestic format.
+        self.assertEqual("123049201234", formatter.input_digit('4'))
+        # Extracts IDD "1230" and DE country code "49", matching DE's single variable-length format
+        # immediately without populating formattingTemplate.
+        self.assertEqual("1230 49 201 2345", formatter.input_digit('5', remember_position=True))
+        self.assertEqual(16, formatter.get_remembered_position())
+        # Subsequent digits must keep formatting enabled and preserve the adjusted remembered position.
+        self.assertEqual("1230 49 201 23456", formatter.input_digit('6', remember_position=True))
+        self.assertEqual(17, formatter.get_remembered_position())
+        self.assertEqual("1230 49 201 234567", formatter.input_digit('7'))
+        self.assertEqual(17, formatter.get_remembered_position())
+        self.assertEqual("1230 49 201 2345678", formatter.input_digit('8'))
+        self.assertEqual("1230 49 201 23456789", formatter.input_digit('9'))
+        # Exceeds DE's 11-digit maximum format length reverts to unformatted input and raw index.
+        self.assertEqual("123049201234567890", formatter.input_digit('0'))
+        self.assertEqual(14, formatter.get_remembered_position())
+
     def testAYTFShortNumberFormatting_AR(self):
         # Python version extra test: use real metadata
         formatter = AsYouTypeFormatter("AR")
