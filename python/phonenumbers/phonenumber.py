@@ -145,7 +145,8 @@ class PhoneNumber(UnicodeMixin):
         else:
             self.italian_leading_zero = bool(italian_leading_zero)
 
-        # None if not set, of type int otherwise.
+        # None if not set, of type int otherwise. The default value (when None)
+        # is 1; see effective_number_of_leading_zeros().
         if number_of_leading_zeros is None:
             self.number_of_leading_zeros = None
         else:
@@ -211,6 +212,10 @@ class PhoneNumber(UnicodeMixin):
         if other.preferred_domestic_carrier_code is not None:
             self.preferred_domestic_carrier_code = other.preferred_domestic_carrier_code
 
+    def effective_number_of_leading_zeros(self):
+        """Return number_of_leading_zeros, or its default value of 1 if not set."""
+        return 1 if self.number_of_leading_zeros is None else self.number_of_leading_zeros
+
     def __eq__(self, other):
         if not isinstance(other, PhoneNumber):
             return False
@@ -218,7 +223,7 @@ class PhoneNumber(UnicodeMixin):
                 self.national_number == other.national_number and
                 self.extension == other.extension and
                 bool(self.italian_leading_zero) == bool(other.italian_leading_zero) and
-                self.number_of_leading_zeros == other.number_of_leading_zeros and
+                self.effective_number_of_leading_zeros() == other.effective_number_of_leading_zeros() and
                 self.raw_input == other.raw_input and
                 self.country_code_source == other.country_code_source and
                 self.preferred_domestic_carrier_code == other.preferred_domestic_carrier_code)
@@ -267,7 +272,7 @@ class FrozenPhoneNumber(PhoneNumber, ImmutableMixin):
                      self.national_number,
                      self.extension,
                      bool(self.italian_leading_zero),
-                     self.number_of_leading_zeros,
+                     self.effective_number_of_leading_zeros(),
                      self.raw_input,
                      self.country_code_source,
                      self.preferred_domestic_carrier_code))
