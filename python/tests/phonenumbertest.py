@@ -50,6 +50,17 @@ class PhoneNumberTest(unittest.TestCase):
         # is false.
         self.assertEqual(numberA, numberB)
 
+    def test_equal_with_number_of_leading_zeros_set_to_default(self):
+        # Python version extra test
+        numberA = PhoneNumber(country_code=39, national_number=236618300, italian_leading_zero=True)
+        numberB = PhoneNumber(country_code=39, national_number=236618300, italian_leading_zero=True,
+                              number_of_leading_zeros=1)
+        # These should be equal, since the default value for this field is 1.
+        self.assertEqual(numberA, numberB)
+        self.assertEqual(hash(FrozenPhoneNumber(numberA)), hash(FrozenPhoneNumber(numberB)))
+        numberB.number_of_leading_zeros = 2
+        self.assertNotEqual(numberA, numberB)
+
     def test_equal_with_country_code_source_set(self):
         numberA = PhoneNumber()
         numberA.raw_input = "+1 650 253 00 00"

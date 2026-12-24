@@ -211,6 +211,10 @@ class PhoneNumber(UnicodeMixin):
         if other.preferred_domestic_carrier_code is not None:
             self.preferred_domestic_carrier_code = other.preferred_domestic_carrier_code
 
+    def _leading_zeros_or_default(self):
+        """Return number_of_leading_zeros, or its default value of 1 if not set."""
+        return 1 if self.number_of_leading_zeros is None else self.number_of_leading_zeros
+
     def __eq__(self, other):
         if not isinstance(other, PhoneNumber):
             return False
@@ -218,7 +222,7 @@ class PhoneNumber(UnicodeMixin):
                 self.national_number == other.national_number and
                 self.extension == other.extension and
                 bool(self.italian_leading_zero) == bool(other.italian_leading_zero) and
-                self.number_of_leading_zeros == other.number_of_leading_zeros and
+                self._leading_zeros_or_default() == other._leading_zeros_or_default() and
                 self.raw_input == other.raw_input and
                 self.country_code_source == other.country_code_source and
                 self.preferred_domestic_carrier_code == other.preferred_domestic_carrier_code)
@@ -267,7 +271,7 @@ class FrozenPhoneNumber(PhoneNumber, ImmutableMixin):
                      self.national_number,
                      self.extension,
                      bool(self.italian_leading_zero),
-                     self.number_of_leading_zeros,
+                     self._leading_zeros_or_default(),
                      self.raw_input,
                      self.country_code_source,
                      self.preferred_domestic_carrier_code))
