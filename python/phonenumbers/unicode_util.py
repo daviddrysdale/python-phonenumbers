@@ -69,6 +69,8 @@ True
 -1
 >>> unicode_util.digit(u3, -1)
 2
+>>> unicode_util.digit(u('\u00B2'), -1)  # SUPERSCRIPT TWO, not a decimal digit
+-1
 >>> str(hash(b3))  # doctest: +ELLIPSIS
 '...'
 """
@@ -399,14 +401,17 @@ class Block(object):
 
 
 def digit(uni_char, default_value=None):
-    """Returns the digit value assigned to the Unicode character uni_char as
-    integer. If no such value is defined, default is returned, or, if not
-    given, ValueError is raised."""
+    """Returns the decimal digit value assigned to the Unicode character
+    uni_char as integer. If no such value is defined, default is returned, or,
+    if not given, ValueError is raised.
+
+    Like Java's Character.digit(), this only covers decimal digits (category
+    Nd), and not other characters with a digit value such as superscripts."""
     uni_char = unicod(uni_char)  # Force to Unicode.
     if default_value is not None:
-        return unicodedata.digit(uni_char, default_value)
+        return unicodedata.decimal(uni_char, default_value)
     else:
-        return unicodedata.digit(uni_char)
+        return unicodedata.decimal(uni_char)
 
 
 if __name__ == '__main__':  # pragma no cover

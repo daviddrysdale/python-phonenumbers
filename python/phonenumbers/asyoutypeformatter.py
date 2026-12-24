@@ -381,7 +381,9 @@ class AsYouTypeFormatter(object):
         return self._extracted_national_prefix != self._remove_national_prefix_from_national_number()
 
     def _is_digit_or_leading_plus_sign(self, next_char):
-        return (next_char.isdigit() or
+        # str.isdigit() also accepts characters such as superscripts, which are
+        # not decimal digits.
+        return ((next_char.isdigit() and unicode_digit(next_char, -1) != -1) or
                 (len(self._accrued_input) == 1 and
                  fullmatch(_PLUS_CHARS_PATTERN, next_char)))
 

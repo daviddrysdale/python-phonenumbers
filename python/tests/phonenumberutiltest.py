@@ -403,6 +403,11 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
                          phonenumberutil._normalize(inputNumber),
                          msg="Conversion did not correctly replace non-latin digits")
 
+        # Python version extra test: superscript and circled digits are not decimal digits.
+        inputNumber = u("034-56\u00B2 \u2460")
+        self.assertEqual("03456", phonenumberutil._normalize(inputNumber))
+        self.assertEqual("03456", phonenumbers.normalize_digits_only(inputNumber))
+
     def testNormaliseLongNumericInputDoesNotThrow(self):
         inputNumber = "+"
         for i in range(5000):
