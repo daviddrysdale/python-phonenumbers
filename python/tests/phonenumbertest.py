@@ -61,6 +61,19 @@ class PhoneNumberTest(unittest.TestCase):
         numberB.number_of_leading_zeros = 2
         self.assertNotEqual(numberA, numberB)
 
+    def test_effective_number_of_leading_zeros(self):
+        # Python version extra test
+        number = PhoneNumber(country_code=39, national_number=236618300, italian_leading_zero=True)
+        self.assertIsNone(number.number_of_leading_zeros)
+        self.assertEqual(1, number.effective_number_of_leading_zeros())
+        number.number_of_leading_zeros = 0
+        self.assertEqual(0, number.effective_number_of_leading_zeros())
+        number.number_of_leading_zeros = 2
+        self.assertEqual(2, number.effective_number_of_leading_zeros())
+        self.assertEqual(2, FrozenPhoneNumber(number).effective_number_of_leading_zeros())
+        number.clear()
+        self.assertEqual(1, number.effective_number_of_leading_zeros())
+
     def test_equal_with_country_code_source_set(self):
         numberA = PhoneNumber()
         numberA.raw_input = "+1 650 253 00 00"
