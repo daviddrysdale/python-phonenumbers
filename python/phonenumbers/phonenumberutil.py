@@ -3171,7 +3171,7 @@ def _is_number_match_OO(numobj1_in, numobj2_in):
     country_code1 = numobj1.country_code
     country_code2 = numobj2.country_code
     # Both had country_code specified.
-    if country_code1 != 0 and country_code2 != 0:
+    if country_code1 not in (None, 0) and country_code2 not in (None, 0):
         if numobj1 == numobj2:
             return MatchType.EXACT_MATCH
         elif (country_code1 == country_code2 and

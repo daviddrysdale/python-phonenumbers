@@ -3064,6 +3064,54 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
         self.assertEqual(phonenumbers.MatchType.SHORT_NSN_MATCH,
                          phonenumbers.is_number_match(italianNumberOne, italianNumberTwo))
 
+    def testIsNumberMatchWithUnsetCountryCode(self):
+        # Python version extra test: PhoneNumber objects with unset
+        # country_code (None) should behave the same as country_code == 0,
+        # matching Java where unset countryCode defaults to 0.
+        usNoCountryCode = PhoneNumber(national_number=6502530000)
+        usZeroCountryCode = PhoneNumber(country_code=0, national_number=6502530000)
+        usShortNoCountryCode = PhoneNumber(national_number=2530000)
+
+        # Unset country_code on one or both numbers yields NSN_MATCH when NSNs match.
+        self.assertEqual(phonenumbers.MatchType.NSN_MATCH,
+                         phonenumbers.is_number_match(usNoCountryCode, US_NUMBER))
+        self.assertEqual(phonenumbers.MatchType.NSN_MATCH,
+                         phonenumbers.is_number_match(US_NUMBER, usNoCountryCode))
+        self.assertEqual(phonenumbers.MatchType.NSN_MATCH,
+                         phonenumbers.is_number_match(usNoCountryCode, PhoneNumber(national_number=6502530000)))
+        self.assertEqual(phonenumbers.MatchType.NSN_MATCH,
+                         phonenumbers.is_number_match(usNoCountryCode, usZeroCountryCode))
+        self.assertEqual(phonenumbers.MatchType.NSN_MATCH,
+                         phonenumbers.is_number_match(usZeroCountryCode, usNoCountryCode))
+        self.assertEqual(phonenumbers.MatchType.NSN_MATCH,
+                         phonenumbers.is_number_match(usNoCountryCode, "+1 650 253 0000"))
+        self.assertEqual(phonenumbers.MatchType.NSN_MATCH,
+                         phonenumbers.is_number_match("+1 650 253 0000", usNoCountryCode))
+        self.assertEqual(phonenumbers.MatchType.NSN_MATCH,
+                         phonenumbers.is_number_match(usNoCountryCode, "650 253 0000"))
+
+        # Suffix / extension / leading-zero differences yield SHORT_NSN_MATCH.
+        self.assertEqual(phonenumbers.MatchType.SHORT_NSN_MATCH,
+                         phonenumbers.is_number_match(usShortNoCountryCode, US_NUMBER))
+        self.assertEqual(phonenumbers.MatchType.SHORT_NSN_MATCH,
+                         phonenumbers.is_number_match(US_NUMBER, usShortNoCountryCode))
+        self.assertEqual(phonenumbers.MatchType.SHORT_NSN_MATCH,
+                         phonenumbers.is_number_match(usShortNoCountryCode, "+1 650 253 0000"))
+        self.assertEqual(phonenumbers.MatchType.SHORT_NSN_MATCH,
+                         phonenumbers.is_number_match(PhoneNumber(national_number=6502530000, extension="123"),
+                                                      US_NUMBER))
+        self.assertEqual(phonenumbers.MatchType.SHORT_NSN_MATCH,
+                         phonenumbers.is_number_match(PhoneNumber(national_number=1234, italian_leading_zero=True),
+                                                      PhoneNumber(country_code=39, national_number=1234)))
+
+        # Non-matching NSN or differing extensions yield NO_MATCH.
+        self.assertEqual(phonenumbers.MatchType.NO_MATCH,
+                         phonenumbers.is_number_match(PhoneNumber(national_number=6502530001), US_NUMBER))
+        self.assertEqual(phonenumbers.MatchType.NO_MATCH,
+                         phonenumbers.is_number_match(PhoneNumber(national_number=6502530000, extension="123"),
+                                                      PhoneNumber(country_code=1, national_number=6502530000,
+                                                                  extension="456")))
+
     def testCanBeInternationallyDialled(self):
         # We have no-international-dialling rules for the US in our test metadata that say that
         # toll-free numbers cannot be dialled internationally.
