@@ -32,7 +32,7 @@ from .re_util import fullmatch   # Extra regexp function; see README
 from .re_util import re_compile
 from .util import UnicodeMixin, u, unicod, prnt, to_long
 from .util import U_EMPTY_STRING, U_SPACE, U_DASH, U_TILDE, U_ZERO, U_SEMICOLON
-from .unicode_util import digit as unicode_digit
+from .unicode_util import decimal as unicode_decimal
 
 # Data class definitions
 from .phonenumber import PhoneNumber, CountryCodeSource
@@ -743,7 +743,7 @@ def normalize_digits_only(number, keep_non_digits=False):
     number_length = len(number)
     normalized_digits = U_EMPTY_STRING
     for ii in range(number_length):
-        d = unicode_digit(number[ii], -1)
+        d = unicode_decimal(number[ii], -1)
         if d != -1:
             normalized_digits += unicod(d)
         elif keep_non_digits:

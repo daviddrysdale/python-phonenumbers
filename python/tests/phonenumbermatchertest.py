@@ -279,6 +279,17 @@ class PhoneNumberMatcherTest(TestMetadataTestCase):
         formatted_number_groups = ["020", "7031", "3000"]
         self.assertTrue(phonenumbermatcher._all_number_groups_remain_grouped(number, candidate, formatted_number_groups))
 
+    def testAllNumberGroupsRemainGroupedSuperscriptAfterNDC(self):
+        # Python version extra test: a superscript after the NDC is not a decimal digit, so it
+        # does not count as a missing formatting symbol.
+        number = PhoneNumber(country_code=1, national_number=6502530000,
+                             country_code_source=CountryCodeSource.FROM_DEFAULT_COUNTRY)
+        formatted_number_groups = ["650", "253", "0000"]
+        self.assertTrue(phonenumbermatcher._all_number_groups_remain_grouped(number, u("650\u00B2 253 0000"),
+                                                                             formatted_number_groups))
+        self.assertFalse(phonenumbermatcher._all_number_groups_remain_grouped(number, u("6502 253 0000"),
+                                                                              formatted_number_groups))
+
     # See PhoneNumberUtilTest.testParseNationalNumber().
     def testFindNationalNumber(self):
         # same cases as in testParseNationalNumber

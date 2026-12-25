@@ -27,7 +27,7 @@ See the unit tests for more details on how the formatter is to be used.
 import re
 
 from .util import u, unicod, U_EMPTY_STRING, U_SPACE
-from .unicode_util import digit as unicode_digit
+from .unicode_util import decimal as unicode_decimal
 from .re_util import fullmatch, re_compile
 from .phonemetadata import PhoneMetadata, REGION_CODE_FOR_NON_GEO_ENTITY
 from .phonenumberutil import _VALID_PUNCTUATION
@@ -381,9 +381,7 @@ class AsYouTypeFormatter(object):
         return self._extracted_national_prefix != self._remove_national_prefix_from_national_number()
 
     def _is_digit_or_leading_plus_sign(self, next_char):
-        # str.isdigit() also accepts characters such as superscripts, which are
-        # not decimal digits.
-        return ((next_char.isdigit() and unicode_digit(next_char, -1) != -1) or
+        return (unicod(next_char).isdecimal() or
                 (len(self._accrued_input) == 1 and
                  fullmatch(_PLUS_CHARS_PATTERN, next_char)))
 
@@ -575,7 +573,7 @@ class AsYouTypeFormatter(object):
             normalized_char = next_char
             self._accrued_input_without_formatting += next_char
         else:
-            next_digit = unicode_digit(next_char, -1)
+            next_digit = unicode_decimal(next_char, -1)
             if next_digit != -1:
                 normalized_char = unicod(next_digit)
             else:  # pragma no cover
