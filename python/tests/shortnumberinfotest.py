@@ -333,3 +333,27 @@ class ShortNumberInfoTest(TestMetadataTestCase):
     def testMetadataAbsent(self):
         # Python version extra test: check internal fn. copes with missing PhoneNumberDesc
         self.assertFalse(shortnumberinfo._match_national_number("123456", None, False))
+
+    def testGetExpectedCostUnknownBeforePremium(self):
+        # Python version extra test: UNKNOWN_COST in an earlier shared-CC region
+        # must not prevent a later region's PREMIUM_RATE from taking precedence,
+        # and UNKNOWN_COST must still win over a later STANDARD_RATE or TOLL_FREE.
+        orig_region_codes = shortnumberinfo.region_codes_for_country_code
+        try:
+            shortnumberinfo.region_codes_for_country_code = (
+                lambda cc: ("CX", "AU") if cc == 61 else orig_region_codes(cc)
+            )
+            self.assertEqual(
+                ShortNumberCost.PREMIUM_RATE,
+                shortnumberinfo.expected_cost(PhoneNumber(country_code=61, national_number=1234)),
+            )
+            self.assertEqual(
+                ShortNumberCost.UNKNOWN_COST,
+                shortnumberinfo.expected_cost(PhoneNumber(country_code=61, national_number=1194)),
+            )
+            self.assertEqual(
+                ShortNumberCost.UNKNOWN_COST,
+                shortnumberinfo.expected_cost(PhoneNumber(country_code=61, national_number=733)),
+            )
+        finally:
+            shortnumberinfo.region_codes_for_country_code = orig_region_codes

@@ -244,7 +244,7 @@ def expected_cost(numobj):
         if cost_for_region == ShortNumberCost.PREMIUM_RATE:
             return ShortNumberCost.PREMIUM_RATE
         elif cost_for_region == ShortNumberCost.UNKNOWN_COST:
-            return ShortNumberCost.UNKNOWN_COST
+            cost = ShortNumberCost.UNKNOWN_COST
         elif cost_for_region == ShortNumberCost.STANDARD_RATE:
             if cost != ShortNumberCost.UNKNOWN_COST:
                 cost = ShortNumberCost.STANDARD_RATE
