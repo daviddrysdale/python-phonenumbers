@@ -1095,7 +1095,7 @@ def format_number(numobj, num_format):
 
     Returns the formatted phone number.
     """
-    if numobj.national_number == 0:
+    if numobj.national_number in (None, 0):
         # Unparseable numbers that kept their raw input just use that, unless default country was
         # specified and the format is E164. In that case, we prepend the raw input with the country
         # code
@@ -1739,7 +1739,7 @@ def national_significant_number(numobj):
             # Defensively cap the number of leading zeros to avoid OOM from malicious input.
             num_zeros = min(num_zeros, 10)
             national_number = U_ZERO * num_zeros
-    national_number += str(numobj.national_number)
+    national_number += str(numobj.national_number or 0)
     return national_number
 
 
@@ -2574,7 +2574,7 @@ def truncate_too_long_number(numobj):
         return True
     numobj_copy = PhoneNumber()
     numobj_copy.merge_from(numobj)
-    national_number = numobj.national_number
+    national_number = numobj.national_number or 0
 
     while not is_valid_number(numobj_copy):
         # Strip a digit off the RHS
