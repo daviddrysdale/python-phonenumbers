@@ -272,7 +272,7 @@ def _all_number_groups_remain_grouped(numobj, normalized_candidate, formatted_nu
             # calling code and this is faster.
             region = region_code_for_country_code(numobj.country_code)
             if (ndd_prefix_for_region(region, True) is not None and
-                normalized_candidate[from_index].isdigit()):
+                unicod(normalized_candidate[from_index]).isdecimal()):
                 # This means there is no formatting symbol after the NDC. In
                 # this case, we only accept the number if there is no
                 # formatting symbol at all in the number, except for

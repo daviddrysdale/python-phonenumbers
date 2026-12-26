@@ -239,6 +239,16 @@ class AsYouTypeFormatterTest(TestMetadataTestCase):
         self.assertEqual("650 253 222", formatter.input_digit(u("\uFF12")))
         self.assertEqual("650 253 2222", formatter.input_digit(u("\uFF12")))
 
+    def testAYTFUSSuperscriptDigit(self):
+        # Python version extra test: a superscript is not a decimal digit, so formatting stops.
+        formatter = AsYouTypeFormatter("US")
+        self.assertEqual("6", formatter.input_digit('6'))
+        self.assertEqual("65", formatter.input_digit('5'))
+        self.assertEqual("650", formatter.input_digit('0'))
+        self.assertEqual("650 2", formatter.input_digit('2'))
+        self.assertEqual(u("6502\u00B2"), formatter.input_digit(u("\u00B2")))
+        self.assertEqual(u("6502\u00B25"), formatter.input_digit('5'))
+
     def testAYTFUSMobileShortCode(self):
         formatter = AsYouTypeFormatter("US")
         self.assertEqual("*", formatter.input_digit('*'))

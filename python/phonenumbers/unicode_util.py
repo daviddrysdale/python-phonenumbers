@@ -69,6 +69,14 @@ True
 -1
 >>> unicode_util.digit(u3, -1)
 2
+>>> unicode_util.decimal(u1)
+1
+>>> unicode_util.decimal(u2, -1)
+-1
+>>> unicode_util.digit(u('\u00B2'), -1)  # SUPERSCRIPT TWO has a digit value...
+2
+>>> unicode_util.decimal(u('\u00B2'), -1)  # ...but is not a decimal digit
+-1
 >>> str(hash(b3))  # doctest: +ELLIPSIS
 '...'
 """
@@ -407,6 +415,21 @@ def digit(uni_char, default_value=None):
         return unicodedata.digit(uni_char, default_value)
     else:
         return unicodedata.digit(uni_char)
+
+
+def decimal(uni_char, default_value=None):
+    """Returns the decimal value assigned to the Unicode character uni_char as
+    integer. If no such value is defined, default is returned, or, if not
+    given, ValueError is raised.
+
+    This is the equivalent of Java's Character.digit(uni_char, 10) for Unicode
+    decimal digits (category Nd); unlike digit(), it does not cover characters
+    such as superscripts."""
+    uni_char = unicod(uni_char)  # Force to Unicode.
+    if default_value is not None:
+        return unicodedata.decimal(uni_char, default_value)
+    else:
+        return unicodedata.decimal(uni_char)
 
 
 if __name__ == '__main__':  # pragma no cover
