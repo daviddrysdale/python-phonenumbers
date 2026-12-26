@@ -131,6 +131,20 @@ class PhoneNumberGeocoderTest(unittest.TestCase):
 
     def testGetDescriptionForArgentinianMobileNumber(self):
         self.assertEqual("La Plata", description_for_number(AR_MOBILE_NUMBER, _ENGLISH))
+        # The mobile-token handling must not replace the caller's region
+        # with the number's region for locale lookup: with no region given,
+        # the generic "en" name is used, not the "en_AR" one.
+        original = TEST_GEOCODE_DATA['542214']
+        TEST_GEOCODE_DATA['542214'] = {'en': u("Generic"),
+                                       'en_AR': u("Argentina-specific")}
+        try:
+            self.assertEqual("Generic",
+                             description_for_number(AR_MOBILE_NUMBER, _ENGLISH))
+            self.assertEqual("Argentina-specific",
+                             description_for_number(AR_MOBILE_NUMBER, _ENGLISH,
+                                                    region="AR"))
+        finally:
+            TEST_GEOCODE_DATA['542214'] = original
         # Python version extra test
         # Put an invalid number after the mobile token ("9") and lie about
         # this being a valid number
