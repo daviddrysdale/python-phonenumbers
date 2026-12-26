@@ -169,6 +169,16 @@ class PhoneNumberTest(unittest.TestCase):
         self.assertNotIn("raw_input", repr(PhoneNumber(country_code=44,
                                                        national_number=7912345678)))
 
+    def testCopyFrozenPhoneNumber(self):
+        original = FrozenPhoneNumber(country_code=39, national_number=236618300,
+                                     italian_leading_zero=True, extension="012")
+        copied = FrozenPhoneNumber(original)
+        self.assertIsNot(copied, original)
+        self.assertEqual(copied, original)
+        self.assertEqual(hash(copied), hash(original))
+        with self.assertRaises(TypeError):
+            copied.country_code = 44
+
     def testFrozenPhoneNumber(self):
         # Python version extra tests
         gb_mobile = PhoneNumber(country_code=44, national_number=7912345678)
