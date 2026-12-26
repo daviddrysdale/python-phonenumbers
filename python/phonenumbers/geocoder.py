@@ -170,9 +170,9 @@ def description_for_valid_number(numobj, lang, script=None, region=None):
 
             # Use a separate variable for the number's region so that the
             # caller's region (used for locale lookup below) is preserved.
-            parse_region = region_code_for_country_code(numobj.country_code)
+            parsed_region = region_code_for_country_code(numobj.country_code)
             try:
-                copied_numobj = parse(national_number, parse_region)
+                copied_numobj = parse(national_number, parsed_region)
             except NumberParseException:
                 # If this happens, just re-use what we had.
                 copied_numobj = numobj
