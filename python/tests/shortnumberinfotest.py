@@ -357,3 +357,16 @@ class ShortNumberInfoTest(TestMetadataTestCase):
             )
         finally:
             shortnumberinfo.region_codes_for_country_code = orig_region_codes
+
+    def testConnectsToEmergencyNumberCaseInsensitiveAndNoneRegion(self):
+        # Python version extra test: exact-match regions (BR, CL, NI) must be
+        # enforced regardless of region_code case, and None must return False.
+        self.assertTrue(connects_to_emergency_number("911", "br"))
+        self.assertFalse(connects_to_emergency_number("9111", "br"))
+        self.assertFalse(connects_to_emergency_number("1900", "Br"))
+        self.assertTrue(connects_to_emergency_number("131", "cl"))
+        self.assertFalse(connects_to_emergency_number("1313", "cl"))
+        self.assertFalse(connects_to_emergency_number("1181", "ni"))
+        self.assertTrue(connects_to_emergency_number("9116666666", "us"))
+        self.assertFalse(connects_to_emergency_number("911", None))
+        self.assertFalse(is_emergency_number("911", None))
