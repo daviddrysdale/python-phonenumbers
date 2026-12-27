@@ -280,7 +280,7 @@ class FrozenPhoneNumber(PhoneNumber, ImmutableMixin):
     @mutating_method
     def __init__(self, *args, **kwargs):
         if len(kwargs) == 0 and len(args) == 1 and isinstance(args[0], PhoneNumber):
-            # A frozen source also carries the mutability flag from ImmutableMixin.
+            # A frozen source carries _mutable, which the PhoneNumber constructor cannot accept.
             fields = vars(args[0]).copy()
             fields.pop("_mutable", None)
             super(FrozenPhoneNumber, self).__init__(**fields)
