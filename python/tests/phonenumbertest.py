@@ -187,31 +187,16 @@ class PhoneNumberTest(unittest.TestCase):
         self.assertNotEqual(hash(frozen_it_number1), hash(frozen_gb_mobile1))
         phonedict = {frozen_it_number1: 1, frozen_gb_mobile1: 2}
         self.assertEqual(phonedict[frozen_it_number1], 1)
-        try:
+        with self.assertRaises(TypeError):
             frozen_gb_mobile1.country_code = 12
-            self.fail("Should not be able to modify FrozenPhoneNubmer")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             frozen_gb_mobile2.raw_input = ""
-            self.fail("Should not be able to modify FrozenPhoneNubmer")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             frozen_gb_mobile1.clear()
-            self.fail("Should not be able to modify FrozenPhoneNubmer")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             frozen_gb_mobile1.merge_from(frozen_it_number1)
-            self.fail("Should not be able to modify FrozenPhoneNubmer")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             del frozen_gb_mobile1.country_code
-            self.fail("Should not be able to modify FrozenPhoneNubmer")
-        except TypeError:
-            pass
         # Coverage test
         frozen_gb_mobile1._mutable = True
         del frozen_gb_mobile1.country_code

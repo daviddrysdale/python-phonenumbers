@@ -62,29 +62,14 @@ class PhoneNumberMatchTest(unittest.TestCase):
 
     def testIllegalArguments(self):
         """Tests the value type semantics for matches with a None number."""
-        try:
+        with self.assertRaises(Exception):
             PhoneNumberMatch(-110, "1 800 234 45 67", PhoneNumber())
-            self.fail("Expected failed constructor")
-        except Exception:
-            pass
-
-        try:
+        with self.assertRaises(Exception):
             PhoneNumberMatch(10, "1 800 234 45 67", None)
-            self.fail("Expected failed constructor")
-        except Exception:
-            pass
-
-        try:
+        with self.assertRaises(Exception):
             PhoneNumberMatch(10, None, PhoneNumber())
-            self.fail("Expected failed constructor")
-        except Exception:
-            pass
-
-        try:
+        with self.assertRaises(Exception):
             PhoneNumberMatch(10, None, None)
-            self.fail("Expected failed constructor")
-        except Exception:
-            pass
 
     def testStringConvert(self):
         """Check string conversion"""
@@ -803,24 +788,16 @@ class PhoneNumberMatcherTest(TestMetadataTestCase):
         # Does not start with a "+", we won't match it.
         matcher = PhoneNumberMatcher("1 456 764 156", "ZZ")
         self.assertFalse(matcher.has_next())
-        try:
+        with self.assertRaises(Exception):
             matcher.next()
-            self.fail("Violation of the Iterator contract.")
-        except Exception:
-            # Success
-            pass
         self.assertFalse(matcher.has_next())
 
     def testEmptyIteration(self):
         matcher = PhoneNumberMatcher("", "ZZ")
         self.assertFalse(matcher.has_next())
         self.assertFalse(matcher.has_next())
-        try:
+        with self.assertRaises(Exception):
             matcher.next()
-            self.fail("Violation of the iterator contract.")
-        except Exception:
-            # Success
-            pass
         self.assertFalse(matcher.has_next())
 
     def testSingleIteration(self):
@@ -832,23 +809,15 @@ class PhoneNumberMatcherTest(TestMetadataTestCase):
         self.assertTrue(matcher.has_next())
         self.assertTrue(matcher.next() is not None)
         self.assertFalse(matcher.has_next())
-        try:
+        with self.assertRaises(Exception):
             matcher.next()
-            self.fail("Violation of the Matcher contract.")
-        except Exception:
-            # Success
-            pass
         self.assertFalse(matcher.has_next())
 
         # With next() only.
         matcher = PhoneNumberMatcher("+14156667777", "ZZ")
         self.assertTrue(matcher.next() is not None)
-        try:
+        with self.assertRaises(Exception):
             matcher.next()
-            self.fail("Violation of the Matcher contract.")
-        except Exception:
-            # Success
-            pass
 
     def testDoubleIteration(self):
         matcher = PhoneNumberMatcher("+14156667777 foobar +14156667777 ", "ZZ")
@@ -862,24 +831,16 @@ class PhoneNumberMatcherTest(TestMetadataTestCase):
         self.assertTrue(matcher.has_next())
         self.assertTrue(matcher.next() is not None)
         self.assertFalse(matcher.has_next())
-        try:
+        with self.assertRaises(Exception):
             matcher.next()
-            self.fail("Violation of the Matcher contract.")
-        except Exception:
-            # Success
-            pass
         self.assertFalse(matcher.has_next())
 
         # With next() only.
         matcher = PhoneNumberMatcher("+14156667777 foobar +14156667777 ", "ZZ")
         self.assertTrue(matcher.next() is not None)
         self.assertTrue(matcher.next() is not None)
-        try:
+        with self.assertRaises(Exception):
             matcher.next()
-            self.fail("Violation of the Matcher contract.")
-        except Exception:
-            # Success
-            pass
 
     def testTimeStampsSuffixAndLargeInput(self):
         text_with_timestamp_and_number = "2014-01-02 08:00 and 2014-01-02 08:59 Call 415-666-7777"

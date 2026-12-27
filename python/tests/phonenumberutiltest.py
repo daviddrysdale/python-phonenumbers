@@ -2091,12 +2091,8 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
         for i in range(25):
             evil_context += "aa."
         evil_context += "aa!"
-        try:
+        with self.assertRaises(NumberParseException):
             phonenumbers.parse("tel:253-0000;phone-context=" + evil_context, "US")
-            self.fail("This should not parse without throwing an exception.")
-        except NumberParseException:
-            # Expected this exception.
-            pass
 
         # The rewritten label matches alnum runs separated by one or more hyphens, but not labels
         # with leading/trailing hyphens or empty labels.
@@ -3228,52 +3224,28 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
         self.assertEqual(frozen1, frozen2)
         number.country_code = 999
         self.assertNotEqual(number, frozen1)
-        try:
+        with self.assertRaises(TypeError):
             frozen1.country_code = 999
-            self.fail("Expected exception on __setattr__")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             del frozen2.country_code
-            self.fail("Expected exception on __delattr__")
-        except TypeError:
-            pass
         self.assertEqual(repr(frozen1), "FrozenPhoneNumber(country_code=39, national_number=236618300, extension=None, italian_leading_zero=True, number_of_leading_zeros=None, country_code_source=0, preferred_domestic_carrier_code=None)")
 
     def testMetadataImmutable(self):
         desc = PhoneNumberDesc(national_number_pattern="\\d{4,8}")
         nf = NumberFormat(pattern=r'\d{3}', format=r'\1', leading_digits_pattern=['1'])
         metadata = PhoneMetadata("XY", preferred_international_prefix='9123', register=False)
-        try:
+        with self.assertRaises(TypeError):
             desc.national_number_pattern = ""
-            self.fail("Expected exception on __setattr__")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             del desc.national_number_pattern
-            self.fail("Expected exception on __delattr__")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             nf.pattern = ""
-            self.fail("Expected exception on __setattr__")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             del nf.pattern
-            self.fail("Expected exception on __delattr__")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             metadata.id = None
-            self.fail("Expected exception on __setattr__")
-        except TypeError:
-            pass
-        try:
+        with self.assertRaises(TypeError):
             del metadata.id
-            self.fail("Expected exception on __delattr__")
-        except TypeError:
-            pass
 
     def testMetadataAsString(self):
         # Python version extra tests for string conversions
