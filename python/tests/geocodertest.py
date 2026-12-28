@@ -22,6 +22,7 @@ from phonenumbers import PhoneNumber, FrozenPhoneNumber
 from phonenumbers import geocoder
 from phonenumbers.geocoder import description_for_number, country_name_for_number
 from phonenumbers.geocoder import description_for_valid_number
+from phonenumbers.geodata.locale import LOCALE_DATA
 from phonenumbers.prefix import _prefix_description_for_number
 from phonenumbers.util import u
 
@@ -96,6 +97,24 @@ class PhoneNumberGeocoderTest(unittest.TestCase):
                          description_for_number(NUMBER_WITH_INVALID_COUNTRY_CODE, _ENGLISH, region=_USA))
         self.assertEqual("",
                          description_for_number(INTERNATIONAL_TOLL_FREE, _ENGLISH, region=_USA))
+
+    def testLocaleDataReferencesResolve(self):
+        # A "*<lang>" entry refers to another language entry for the same
+        # country; it must not refer to itself, a missing language, or
+        # another reference (regression test for Samoa in Chinese).
+        for country, names in LOCALE_DATA.items():
+            for lang, name in names.items():
+                if name.startswith("*"):
+                    referenced_lang = name[1:]
+                    self.assertTrue(referenced_lang in names,
+                                    (country, lang, name))
+                    self.assertNotEqual(lang, referenced_lang,
+                                        (country, lang, name))
+                    self.assertFalse(names[referenced_lang].startswith("*"),
+                                     (country, lang, name))
+        samoa = PhoneNumber(country_code=685, national_number=22123)
+        self.assertEqual(u("\u8428\u6469\u4e9a"),
+                         country_name_for_number(samoa, "zh"))
 
     def testGetDescriptionForNumberWithMissingPrefix(self):
         # Test that the name of the country is returned when the number passed in
