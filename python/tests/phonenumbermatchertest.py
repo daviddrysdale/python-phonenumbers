@@ -573,6 +573,12 @@ class PhoneNumberMatcherTest(TestMetadataTestCase):
         # Numbers should be considered valid, since they are surrounded by punctuation.
         self.findMatchesInContexts(validContexts, True, True)
 
+    def testXNotFollowedByDigitsWithoutExtension(self):
+        # An "x" with no digits after it matches a number with no extension,
+        # as in the Java version, where an unset extension is "".
+        number = PhoneNumber(country_code=1, national_number=6502530000)
+        self.assertTrue(phonenumbermatcher._contains_only_valid_x_chars(number, "650-253-0000 ext"))
+
     def testMatchesMultiplePhoneNumbersSeparatedByPhoneNumberPunctuation(self):
         text = "Call 650-253-4561 -- 455-234-3451"
         region = "US"
