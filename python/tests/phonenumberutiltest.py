@@ -1865,7 +1865,7 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
             self.assertEqual(strippedNumber, numberToFill,
                              msg="Did not strip off the country calling code correctly.")
             # Python version extra test covering string conversion with country_code_source present
-            self.assertEqual("Country Code: 1 National Number: None Country Code Source: 5",
+            self.assertEqual("Country Code: 1 National Number: None Country Code Source: FROM_NUMBER_WITH_IDD",
                              str(number))
         except NumberParseException:
             e = sys.exc_info()[1]
