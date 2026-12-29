@@ -1095,6 +1095,11 @@ def format_number(numobj, num_format):
 
     Returns the formatted phone number.
     """
+    if num_format not in (PhoneNumberFormat.E164,
+                          PhoneNumberFormat.INTERNATIONAL,
+                          PhoneNumberFormat.NATIONAL,
+                          PhoneNumberFormat.RFC3966):
+        raise ValueError("Invalid num_format: %r" % (num_format,))
     if numobj.national_number == 0:
         # Unparseable numbers that kept their raw input just use that, unless default country was
         # specified and the format is E164. In that case, we prepend the raw input with the country
@@ -1153,6 +1158,11 @@ def format_by_pattern(numobj, number_format, user_defined_formats):
 
     Returns the formatted phone number.
     """
+    if number_format not in (PhoneNumberFormat.E164,
+                             PhoneNumberFormat.INTERNATIONAL,
+                             PhoneNumberFormat.NATIONAL,
+                             PhoneNumberFormat.RFC3966):
+        raise ValueError("Invalid number_format: %r" % (number_format,))
     country_code = numobj.country_code
     nsn = national_significant_number(numobj)
     if not _has_valid_country_calling_code(country_code):
