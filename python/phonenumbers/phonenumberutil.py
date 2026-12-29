@@ -27,12 +27,12 @@ http://www.iso.org/iso/country_codes/iso_3166_code_lists/country_names_and_code_
 # limitations under the License.
 import sys
 import re
+import unicodedata
 
 from .re_util import fullmatch   # Extra regexp function; see README
 from .re_util import re_compile
 from .util import UnicodeMixin, u, unicod, prnt, to_long
 from .util import U_EMPTY_STRING, U_SPACE, U_DASH, U_TILDE, U_ZERO, U_SEMICOLON
-from .unicode_util import decimal as unicode_decimal
 
 # Data class definitions
 from .phonenumber import PhoneNumber, CountryCodeSource
@@ -740,14 +740,15 @@ def normalize_digits_only(number, keep_non_digits=False):
     Returns the normalized string version of the phone number.
     """
     number = unicod(number)
-    number_length = len(number)
     normalized_digits = U_EMPTY_STRING
-    for ii in range(number_length):
-        d = unicode_decimal(number[ii], -1)
+    for c in number:
+        # The same as unicode_util.decimal(c, -1); c is already Unicode, so call
+        # unicodedata directly in this per-character loop.
+        d = unicodedata.decimal(c, -1)
         if d != -1:
             normalized_digits += unicod(d)
         elif keep_non_digits:
-            normalized_digits += number[ii]
+            normalized_digits += c
     return normalized_digits
 
 
@@ -2041,7 +2042,10 @@ def number_type(numobj):
     Returns the type of the phone number, as a PhoneNumberType value;
     returns PhoneNumberType.UNKNOWN if it is invalid.
     """
-    region_code = region_code_for_number(numobj)
+    region_code, num_type = _region_code_and_type_for_number(numobj)
+    if num_type is not None:
+        # The type was already worked out while choosing the region.
+        return num_type
     metadata = PhoneMetadata.metadata_for_region_or_calling_code(numobj.country_code, region_code)
     if metadata is None:
         return PhoneNumberType.UNKNOWN
@@ -2116,7 +2120,10 @@ def is_valid_number(numobj):
 
     Returns a boolean that indicates whether the number is of a valid pattern.
     """
-    region_code = region_code_for_number(numobj)
+    region_code, num_type = _region_code_and_type_for_number(numobj)
+    if num_type is not None:
+        # The region was chosen because the number is valid for it.
+        return True
     return is_valid_number_for_region(numobj, region_code)
 
 
@@ -2170,19 +2177,33 @@ def region_code_for_number(numobj):
     matches this calling code.
 
     """
+    return _region_code_and_type_for_number(numobj)[0]
+
+
+def _region_code_and_type_for_number(numobj):
+    """Returns a 2-tuple of the region where a phone number is from (as for
+    region_code_for_number) and, if the region was picked by full validation,
+    the type of the number for that region; otherwise None."""
     country_code = numobj.country_code
     regions = COUNTRY_CODE_TO_REGION_CODE.get(country_code, None)
     if regions is None:
-        return None
+        return (None, None)
 
     if len(regions) == 1:
-        return regions[0]
+        return (regions[0], None)
     else:
-        return _region_code_for_number_from_list(numobj, regions)
+        return _region_code_and_type_for_number_from_list(numobj, regions)
 
 
 def _region_code_for_number_from_list(numobj, regions):
     """Find the region in a list that matches a number"""
+    return _region_code_and_type_for_number_from_list(numobj, regions)[0]
+
+
+def _region_code_and_type_for_number_from_list(numobj, regions):
+    """Find the region in a list that matches a number; returns a 2-tuple of
+    the region (or None) and, if it was found by full validation, the type of
+    the number (otherwise None)"""
     national_number = national_significant_number(numobj)
     for region_code in regions:
         # If leading_digits is present, use this. Otherwise, do full
@@ -2196,10 +2217,12 @@ def _region_code_for_number_from_list(numobj, regions):
             leading_digit_re = re_compile(metadata.leading_digits)
             match = leading_digit_re.match(national_number)
             if match:
-                return region_code
-        elif _number_type_helper(national_number, metadata) != PhoneNumberType.UNKNOWN:
-            return region_code
-    return None
+                return (region_code, None)
+        else:
+            num_type = _number_type_helper(national_number, metadata)
+            if num_type != PhoneNumberType.UNKNOWN:
+                return (region_code, num_type)
+    return (None, None)
 
 
 def region_code_for_country_code(country_code):
@@ -2652,8 +2675,15 @@ def _maybe_extract_country_code(number, metadata, keep_raw_input, numobj):
         that a country calling code was extracted. If no country calling code
         was extracted, this will be empty.
     """
+    return _maybe_extract_country_code_and_normalize(number, metadata, keep_raw_input, numobj)[:2]
+
+
+def _maybe_extract_country_code_and_normalize(number, metadata, keep_raw_input, numobj):
+    """As _maybe_extract_country_code, but also returns, as a third element,
+    the normalized number when no country calling code was extracted (so
+    that the caller need not normalize it again); otherwise None."""
     if len(number) == 0:
-        return (0, U_EMPTY_STRING)
+        return (0, U_EMPTY_STRING, U_EMPTY_STRING)
     full_number = number
     # Set the default prefix to be something that will never match.
     possible_country_idd_prefix = unicod("NonMatch")
@@ -2673,7 +2703,7 @@ def _maybe_extract_country_code(number, metadata, keep_raw_input, numobj):
         potential_country_code, rest_of_number = _extract_country_code(full_number)
         if potential_country_code != 0:
             numobj.country_code = potential_country_code
-            return (potential_country_code, rest_of_number)
+            return (potential_country_code, rest_of_number, None)
 
         # If this fails, they must be using a strange country calling code
         # that we don't recognize, or that doesn't exist.
@@ -2702,11 +2732,11 @@ def _maybe_extract_country_code(number, metadata, keep_raw_input, numobj):
                 if keep_raw_input:
                     numobj.country_code_source = CountryCodeSource.FROM_NUMBER_WITHOUT_PLUS_SIGN
                 numobj.country_code = default_country_code
-                return (default_country_code, potential_national_number)
+                return (default_country_code, potential_national_number, None)
 
     # No country calling code present.
     numobj.country_code = 0
-    return (0, U_EMPTY_STRING)
+    return (0, U_EMPTY_STRING, full_number)
 
 
 def _parse_prefix_as_idd(idd_pattern, number):
@@ -2985,10 +3015,8 @@ def parse(number, region=None, keep_raw_input=False,
 
     country_code = 0
     try:
-        country_code, normalized_national_number = _maybe_extract_country_code(national_number,
-                                                                               metadata,
-                                                                               keep_raw_input,
-                                                                               numobj)
+        country_code, normalized_national_number, normalized_number = _maybe_extract_country_code_and_normalize(
+            national_number, metadata, keep_raw_input, numobj)
     except NumberParseException:
         _, e, _ = sys.exc_info()
         matchobj = _PLUS_CHARS_PATTERN.match(national_number)
@@ -3015,7 +3043,7 @@ def parse(number, region=None, keep_raw_input=False,
         # If no extracted country calling code, use the region supplied
         # instead. The national number is just the normalized version of the
         # number we were given to parse.
-        normalized_national_number += _normalize(national_number)
+        normalized_national_number += normalized_number
         if region is not None:
             country_code = metadata.country_code
             numobj.country_code = country_code
