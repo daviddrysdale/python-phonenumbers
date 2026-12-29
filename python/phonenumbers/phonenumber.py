@@ -258,7 +258,7 @@ class PhoneNumber(UnicodeMixin):
         if self.extension is not None:
             result += unicod(" Extension: %s") % self.extension
         if self.country_code_source is not CountryCodeSource.UNSPECIFIED:
-            result += unicod(" Country Code Source: %s") % self.country_code_source
+            result += unicod(" Country Code Source: %s") % CountryCodeSource.to_string(self.country_code_source)
         if self.preferred_domestic_carrier_code is not None:
             result += (unicod(" Preferred Domestic Carrier Code: %s") %
                        self.preferred_domestic_carrier_code)
