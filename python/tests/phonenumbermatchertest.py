@@ -1034,6 +1034,21 @@ class PhoneNumberMatcherTest(TestMetadataTestCase):
         # Should be no more matches
         self.assertFalse(matcher.has_next())
 
+    def testMinCandidateLengthFiltersInnerMatches(self):
+        # Python-specific: the whole candidate is long enough, but only the
+        # number after the slash meets the minimum on its own.
+        text = "6502530000/415-666-7777"
+        matcher = PhoneNumberMatcher(text, "US", min_candidate_length=12)
+        self.assertEqual([(11, "415-666-7777")], [(m.start, m.raw_string) for m in matcher])
+        # Neither side meets the minimum when both numbers are unformatted.
+        matcher = PhoneNumberMatcher("6502530000/4156667777", "US", min_candidate_length=12)
+        self.assertFalse(matcher.has_next())
+
+    def testShortInnerCandidatesDoNotConsumeMaxTries(self):
+        # Python-specific: skip both short groups without spending the only try.
+        matcher = PhoneNumberMatcher("123 12 650-253-0000", "US", max_tries=1, min_candidate_length=12)
+        self.assertEqual(["650-253-0000"], [m.raw_string for m in matcher])
+
     def testMinCandidateLengthDoesNotConsumeMaxTries(self):
         # Python-specific test: skipped short candidates don't consume max_tries
         # Text with 5 short candidates followed by one valid number

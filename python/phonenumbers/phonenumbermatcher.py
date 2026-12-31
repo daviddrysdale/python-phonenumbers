@@ -478,9 +478,9 @@ class PhoneNumberMatcher(object):
         max_tries -- The maximum number of invalid numbers to try before
               giving up on the text.  This is to cover degenerate cases where
               the text has a lot of false positives in it. Must be >= 0.
-        min_candidate_length -- The minimum length of a candidate phone number.
-              Can be used to quickly skip candidates that are too short to be valid,
-              depending on your use-case needs.
+        min_candidate_length -- The minimum length of a candidate phone number,
+              including candidates found within a longer match. Shorter candidates
+              are skipped without counting against max_tries.
         """
         if leniency is None:
             raise ValueError("Need a leniency value")
@@ -607,6 +607,9 @@ class PhoneNumberMatcher(object):
         offset -- The current offset of candidate within text
         Returns the match found, None if none can be found
         """
+        # UPSTREAM DIVERGENCE: Apply the Python-specific length filter to
+        # each part. Keep the default retry accounting even for empty groups.
+        min_length = self._min_candidate_length if self._min_candidate_length > 1 else 0
         for possible_inner_match in _INNER_MATCHES:
             group_match = possible_inner_match.search(candidate)
             is_first_match = True
@@ -615,17 +618,19 @@ class PhoneNumberMatcher(object):
                     # We should handle any group before this one too.
                     group = self._trim_after_first_match(_UNWANTED_END_CHAR_PATTERN,
                                                          candidate[:group_match.start()])
-                    match = self._parse_and_verify(group, offset)
-                    if match is not None:
-                        return match
-                    self._max_tries -= 1
+                    if len(group) >= min_length:
+                        match = self._parse_and_verify(group, offset)
+                        if match is not None:
+                            return match
+                        self._max_tries -= 1
                     is_first_match = False
                 group = self._trim_after_first_match(_UNWANTED_END_CHAR_PATTERN,
                                                      group_match.group(1))
-                match = self._parse_and_verify(group, offset + group_match.start(1))
-                if match is not None:
-                    return match
-                self._max_tries -= 1
+                if len(group) >= min_length:
+                    match = self._parse_and_verify(group, offset + group_match.start(1))
+                    if match is not None:
+                        return match
+                    self._max_tries -= 1
                 # Resume after the previous match, as Java's Matcher.find() does.
                 group_match = possible_inner_match.search(candidate, group_match.end())
         return None
