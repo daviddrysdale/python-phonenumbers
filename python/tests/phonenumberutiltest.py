@@ -2584,6 +2584,12 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
         self.assertEqual(ukNumber, phonenumbers.parse(u("+442034567890\uFF58\uFF54\uFF4E456"), "GB"))
         # "xt" only.
         self.assertEqual(ukNumber, phonenumbers.parse(u("+442034567890\uFF58\uFF54456"), "GB"))
+        # Non-ASCII digits in the extension itself are normalized to ASCII,
+        # like digits in the rest of the number.
+        self.assertEqual(ukNumber, phonenumbers.parse(
+            u("+44 2034567890 x\uFF14\uFF15\uFF16"), "GB"))  # full-width 456
+        self.assertEqual(ukNumber, phonenumbers.parse(
+            u("+44 2034567890 x\u0664\u0665\u0666"), "GB"))  # Arabic-Indic 456
 
         usWithExtension = PhoneNumber(country_code=1, national_number=8009013355, extension="7246433")
         self.assertEqual(usWithExtension, phonenumbers.parse("(800) 901-3355 x 7246433", "US"))

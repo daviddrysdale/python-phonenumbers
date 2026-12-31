@@ -2857,7 +2857,10 @@ def _maybe_strip_extension(number):
             # captured some digits. If none did, then we will return the empty
             # string.
             if group is not None:
-                return (group, number[:match.start()])
+                # Normalize non-ASCII digits (e.g. full-width or Arabic-Indic)
+                # in the extension, as is done for the rest of the number;
+                # only ASCII digits should be stored in the extension.
+                return (normalize_digits_only(group), number[:match.start()])
     return ("", number)
 
 
