@@ -1653,7 +1653,9 @@ def format_out_of_country_keeping_alpha_chars(numobj, region_calling_from):
         if first_national_number_digit != -1:
             num_raw_input = num_raw_input[first_national_number_digit:]
 
-    metadata_for_region_calling_from = PhoneMetadata.metadata_for_region(region_calling_from.upper(), None)
+    metadata_for_region_calling_from = None
+    if region_calling_from is not None:
+        metadata_for_region_calling_from = PhoneMetadata.metadata_for_region(region_calling_from.upper(), None)
     if country_code == _NANPA_COUNTRY_CODE:
         if is_nanpa_country(region_calling_from):
             return unicod(country_code) + U_SPACE + num_raw_input

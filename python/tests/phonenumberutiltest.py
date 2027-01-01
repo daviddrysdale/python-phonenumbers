@@ -713,6 +713,15 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
         self.assertEqual("+1 180-SIX",
                          phonenumbers.format_out_of_country_keeping_alpha_chars(alphaNumericNumber, "AQ"))
 
+        # Python version extra test: no region at all is treated like a non-supported region.
+        self.assertEqual("+1 180-SIX",
+                         phonenumbers.format_out_of_country_keeping_alpha_chars(alphaNumericNumber, None))
+        alphaNumericNumber.country_code = 61
+        alphaNumericNumber.national_number = to_long(18007493524)
+        alphaNumericNumber.raw_input = "1-800-SIX-flag"
+        self.assertEqual("+61 1-800-SIX-FLAG",
+                         phonenumbers.format_out_of_country_keeping_alpha_chars(alphaNumericNumber, None))
+
     def testFormatWithCarrierCode(self):
         # We only support this for AR in our test metadata, and only for mobile numbers starting with
         # certain values.
