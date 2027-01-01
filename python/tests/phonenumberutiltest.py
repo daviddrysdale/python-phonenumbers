@@ -445,6 +445,15 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
                          phonenumbers.format_number(US_SPOOF_WITH_RAW_INPUT, PhoneNumberFormat.NATIONAL))
         self.assertEqual("0", phonenumbers.format_number(US_SPOOF, PhoneNumberFormat.NATIONAL))
 
+    def testFormatInvalidFormat(self):
+        # Python version extra test: an unrecognised format value used to
+        # fall through to national formatting instead of failing.
+        for bad_format in (99, -1, "E164", None):
+            with self.assertRaises(ValueError):
+                phonenumbers.format_number(US_NUMBER, bad_format)
+            with self.assertRaises(ValueError):
+                phonenumbers.format_by_pattern(US_NUMBER, bad_format, [])
+
     def testFormatAUShortCodeNumber(self):
         auShortCodeNumber = phonenumbers.parse("000", "AU")
         self.assertEqual("+61000", phonenumbers.format_number(auShortCodeNumber, PhoneNumberFormat.E164))
