@@ -181,11 +181,19 @@ def expected_cost_for_region(short_numobj, region_dialing_from):
     """
     if not _region_dialing_from_matches_number(short_numobj, region_dialing_from):
         return ShortNumberCost.UNKNOWN_COST
+    return _expected_cost_for_region(short_numobj, None, region_dialing_from)
+
+
+def _expected_cost_for_region(short_numobj, short_number, region_dialing_from):
+    """As expected_cost_for_region, for a region already known to share the
+    number's country calling code. short_number is the number's national
+    significant number, or None to work it out here."""
     # Note that region_dialing_from may be None, in which case metadata will also be None.
     metadata = PhoneMetadata.short_metadata_for_region(region_dialing_from)
     if metadata is None:  # pragma no cover
         return ShortNumberCost.UNKNOWN_COST
-    short_number = national_significant_number(short_numobj)
+    if short_number is None:
+        short_number = national_significant_number(short_numobj)
 
     # The possible lengths are not present for a particular sub-type if they match the general
     # description; for this reason, we check the possible lengths against the general description
@@ -239,8 +247,11 @@ def expected_cost(numobj):
     if len(region_codes) == 1:
         return expected_cost_for_region(numobj, region_codes[0])
     cost = ShortNumberCost.TOLL_FREE
+    # Each region_code shares the number's country calling code, so skip that
+    # check and work out the national significant number only once.
+    short_number = national_significant_number(numobj)
     for region_code in region_codes:
-        cost_for_region = expected_cost_for_region(numobj, region_code)
+        cost_for_region = _expected_cost_for_region(numobj, short_number, region_code)
         if cost_for_region == ShortNumberCost.PREMIUM_RATE:
             return ShortNumberCost.PREMIUM_RATE
         elif cost_for_region == ShortNumberCost.UNKNOWN_COST:
