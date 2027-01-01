@@ -77,9 +77,12 @@ class DumpLocale {
     System.out.println("LOCALE_DATA = {");
     String[] all_countries = Locale.getISOCountries();
     String[] all_langs = Locale.getISOLanguages();
-    // Name => first language code that maps to that name
-    HashMap<String, String> name_to_lang = new HashMap<String, String>();
     for (String country: all_countries) {
+      // Name => first language code that maps to that name, for this country.
+      // This must be reset per country: a "*<lang>" reference is resolved
+      // within the same country's entry, so a name first seen for another
+      // country must not be treated as already seen here.
+      HashMap<String, String> name_to_lang = new HashMap<String, String>();
       System.out.print("  '"+country+"': {");
       Locale country_locale = new Locale("", country);
       for (String lang: all_langs) {
