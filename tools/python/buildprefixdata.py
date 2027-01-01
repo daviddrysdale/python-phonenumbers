@@ -192,20 +192,41 @@ def output_prefixdata_code(prefixdata, outfilename, module_prefix, varprefix, pe
         else:
             prnt(PREFIXDATA_FILE_PROLOG % {'module': module_prefix}, file=outfile)
         prnt(COPYRIGHT_NOTICE, file=outfile)
-        prnt("%s_DATA = {}" % varprefix, file=outfile)
-        for chunk_num in range(total_chunks):
-            prnt("from .data%d import data" % chunk_num, file=outfile)
-            prnt("%s_DATA.update(data)" % varprefix, file=outfile)
-        prnt("del data", file=outfile)
+        if per_locale and total_chunks > 1:
+            output_ondemand_chunks(sorted_keys[::chunk_size], outfile, module_prefix, varprefix)
+        else:
+            prnt("%s_DATA = {}" % varprefix, file=outfile)
+            for chunk_num in range(total_chunks):
+                prnt("from .data%d import data" % chunk_num, file=outfile)
+                prnt("%s_DATA.update(data)" % varprefix, file=outfile)
+            prnt("del data", file=outfile)
         prnt("%s_LONGEST_PREFIX = %d" % (varprefix, longest_prefix), file=outfile)
 
     # Emit corresponding typing info.
     with open(outfilename + "i", "w") as pyifile:
-        if per_locale:
+        if per_locale and total_chunks > 1:
+            prnt("from %s.prefix import ChunkedPrefixData\n" % module_prefix, file=pyifile)
+            prnt("%s_DATA: ChunkedPrefixData" % varprefix, file=pyifile)
+        elif per_locale:
             prnt("%s_DATA: dict[str, dict[str, str]]" % varprefix, file=pyifile)
         else:
             prnt("%s_DATA: dict[str, tuple[str, ...]]" % varprefix, file=pyifile)
         prnt("%s_LONGEST_PREFIX: int" % varprefix, file=pyifile)
+
+
+def output_ondemand_chunks(first_prefixes, outfile, module_prefix, varprefix):
+    """Output code that loads each chunk of data when it is first needed"""
+    # Use a literal import for each chunk, so tools that build standalone
+    # programs can find the modules.
+    prnt("from %s.prefix import ChunkedPrefixData\n" % module_prefix, file=outfile)
+    for chunk_num in range(len(first_prefixes)):
+        prnt("def _load_data%d():" % chunk_num, file=outfile)
+        prnt("    from .data%d import data" % chunk_num, file=outfile)
+        prnt("    return data\n", file=outfile)
+    prnt("%s_DATA = ChunkedPrefixData([" % varprefix, file=outfile)
+    for chunk_num, first_prefix in enumerate(first_prefixes):
+        prnt("    ('%s', _load_data%d)," % (first_prefix, chunk_num), file=outfile)
+    prnt("])", file=outfile)
 
 
 def output_prefixdata_chunk(prefixdata, outfilename, module_prefix, per_locale):

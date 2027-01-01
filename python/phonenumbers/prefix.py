@@ -1,9 +1,64 @@
 """Utilities for handling prefix dictionaries"""
 
+from bisect import bisect_right
+try:
+    from collections.abc import MutableMapping
+except ImportError:  # pragma no cover
+    from collections import MutableMapping
+
 from .util import U_EMPTY_STRING, U_PLUS
 from .phonenumberutil import format_number, PhoneNumberFormat
 
 _LOCALE_NORMALIZATION_MAP = {"zh_TW": "zh_Hant", "zh_HK": "zh_Hant", "zh_MO": "zh_Hant"}
+
+
+class ChunkedPrefixData(MutableMapping):
+    """Prefix dictionary that is split into chunks which are loaded on demand.
+
+    The chunks argument is a list of (first_prefix, loader) pairs, sorted by
+    first_prefix.  The loader for a chunk returns a dictionary that holds all of
+    the prefixes from first_prefix up to the first_prefix of the next chunk.
+    """
+    def __init__(self, chunks):
+        self._first_prefixes = [first_prefix for first_prefix, _ in chunks]
+        self._loaders = [loader for _, loader in chunks]
+        self._chunks = [None] * len(chunks)
+
+    def _chunk(self, index):
+        chunk = self._chunks[index]
+        if chunk is None:
+            # Loading is an import, so threads that get here at the same time
+            # all end up with the same dictionary.
+            chunk = self._chunks[index] = self._loaders[index]()
+        return chunk
+
+    def _chunk_for_prefix(self, prefix):
+        return self._chunk(max(bisect_right(self._first_prefixes, prefix) - 1, 0))
+
+    def load_all(self):
+        """Force all of the chunks to be loaded immediately"""
+        for index in range(len(self._chunks)):
+            self._chunk(index)
+
+    def __contains__(self, prefix):
+        return prefix in self._chunk_for_prefix(prefix)
+
+    def __getitem__(self, prefix):
+        return self._chunk_for_prefix(prefix)[prefix]
+
+    def __setitem__(self, prefix, value):
+        self._chunk_for_prefix(prefix)[prefix] = value
+
+    def __delitem__(self, prefix):
+        del self._chunk_for_prefix(prefix)[prefix]
+
+    def __iter__(self):
+        for index in range(len(self._chunks)):
+            for prefix in self._chunk(index):
+                yield prefix
+
+    def __len__(self):
+        return sum(len(self._chunk(index)) for index in range(len(self._chunks)))
 
 
 def _may_fall_back_to_english(lang):

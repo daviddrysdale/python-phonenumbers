@@ -190,7 +190,8 @@ for dealing with this.
 * The normal metadata (just over 2 MiB of generated Python code) for the core functionality of the library is loaded
   on-demand, on a region-by-region basis (i.e. the metadata for a region is only loaded on the first time it is needed).
 * Metadata for extended functionality is held in separate packages, which therefore need to be explicitly
-  loaded separately.  This affects:
+  loaded separately.  The geocoding and carrier metadata is then loaded on-demand, one part of the number range at a
+  time.  This affects:
     * The geocoding metadata (~19 MiB), which is held in `phonenumbers.geocoder` and used by the geocoding functions
       (`geocoder.description_for_number`, `geocoder.description_for_valid_number` or
       `geocoder.country_name_for_number`).
@@ -206,8 +207,9 @@ If you need to ensure that the metadata memory use is accounted for at start of 
 load of metadata will not cause a pause or memory exhaustion):
 
 * Force-load the normal metadata by calling `phonenumbers.PhoneMetadata.load_all()`.
-* Force-load the extended metadata by `import`ing the appropriate packages (`phonenumbers.geocoder`,
-  `phonenumbers.carrier`, `phonenumbers.timezone`).
+* Force-load the geocoding metadata by calling `phonenumbers.geocoder.GEOCODE_DATA.load_all()`.
+* Force-load the carrier metadata by calling `phonenumbers.carrier.CARRIER_DATA.load_all()`.
+* Force-load the timezone metadata by `import`ing `phonenumbers.timezone`.
 
 If you check many numbers from many regions, `phonenumbers.enable_pattern_cache()` keeps every compiled metadata
 pattern, so they are not recompiled once `re`'s own cache is full.
