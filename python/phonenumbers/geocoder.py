@@ -168,9 +168,11 @@ def description_for_valid_number(numobj, lang, script=None, region=None):
             # geocoding.
             national_number = national_number[len(mobile_token):]
 
-            region = region_code_for_country_code(numobj.country_code)
+            # Use a separate variable for the number's region so that the
+            # caller's region (used for locale lookup below) is preserved.
+            parsed_region = region_code_for_country_code(numobj.country_code)
             try:
-                copied_numobj = parse(national_number, region)
+                copied_numobj = parse(national_number, parsed_region)
             except NumberParseException:
                 # If this happens, just re-use what we had.
                 copied_numobj = numobj
