@@ -244,7 +244,7 @@ def expected_cost(numobj):
         if cost_for_region == ShortNumberCost.PREMIUM_RATE:
             return ShortNumberCost.PREMIUM_RATE
         elif cost_for_region == ShortNumberCost.UNKNOWN_COST:
-            return ShortNumberCost.UNKNOWN_COST
+            cost = ShortNumberCost.UNKNOWN_COST
         elif cost_for_region == ShortNumberCost.STANDARD_RATE:
             if cost != ShortNumberCost.UNKNOWN_COST:
                 cost = ShortNumberCost.STANDARD_RATE
@@ -371,7 +371,10 @@ def _matches_emergency_number_helper(number, region_code, allow_prefix_match):
         # (e.g. +1911) works, but later, if that proves to work, we can add
         # additional logic here to handle it.
         return False
-    metadata = PhoneMetadata.short_metadata_for_region(region_code.upper(), None)
+    if region_code is None:
+        return False
+    region_code = region_code.upper()
+    metadata = PhoneMetadata.short_metadata_for_region(region_code, None)
     if metadata is None or metadata.emergency is None:
         return False
 
