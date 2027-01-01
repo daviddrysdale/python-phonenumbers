@@ -19,11 +19,11 @@
 import unittest
 
 from phonenumbers import PhoneNumber, FrozenPhoneNumber
-from phonenumbers import geocoder
+from phonenumbers import carrier, geocoder
 from phonenumbers.geocoder import description_for_number, country_name_for_number
 from phonenumbers.geocoder import description_for_valid_number
 from phonenumbers.geodata.locale import LOCALE_DATA
-from phonenumbers.prefix import _prefix_description_for_number
+from phonenumbers.prefix import ChunkedPrefixData, _prefix_description_for_number
 from phonenumbers.util import u
 
 # Allow override library geocoding metadata with the test metadata.
@@ -238,6 +238,48 @@ class PhoneNumberGeocoderTest(unittest.TestCase):
         finally:
             del TEST_GEOCODE_DATA['8862']
             del TEST_GEOCODE_DATA['88622']
+
+    def testChunkedPrefixData(self):
+        # Python version extra test
+        loaded = []
+
+        def loader(name, data):
+            def load():
+                loaded.append(name)
+                return data
+            return load
+
+        def make_data():
+            del loaded[:]
+            return ChunkedPrefixData([('12', loader('a', {'12': {'en': u('A')}, '123': {'en': u('B')}})),
+                                      ('44', loader('b', {'44': {'en': u('C')}, '4420': {'en': u('D')}}))])
+
+        data = make_data()
+        self.assertEqual([], loaded)
+        self.assertEqual({'en': u('B')}, data['123'])
+        self.assertFalse('1' in data)
+        self.assertFalse('43' in data)
+        self.assertRaises(KeyError, lambda: data['43'])
+        self.assertEqual(['a'], loaded)
+        self.assertTrue('4420' in data)
+        self.assertFalse('99' in data)
+        self.assertEqual(['a', 'b'], loaded)
+        self.assertEqual(['12', '123', '44', '4420'], sorted(data))
+        self.assertEqual(4, len(data))
+        data['4421'] = {'en': u('E')}
+        self.assertEqual({'en': u('E')}, data['4421'])
+        del data['4421']
+        self.assertFalse('4421' in data)
+        self.assertEqual(['a', 'b'], loaded)
+
+        data = make_data()
+        data.load_all()
+        self.assertEqual(['a', 'b'], loaded)
+
+    def testEveryPrefixIsInTheExpectedChunk(self):
+        # Python version extra test
+        for data in (REAL_GEOCODE_DATA, carrier.CARRIER_DATA):
+            self.assertEqual([], [prefix for prefix in data if prefix not in data])
 
     def testCoverage(self):
         # Python version extra tests
