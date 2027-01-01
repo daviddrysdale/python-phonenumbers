@@ -1700,6 +1700,17 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
         # Tests the number is not modified.
         self.assertEqual(tooShortNumberCopy, tooShortNumber)
 
+    def testUnsetNationalNumber(self):
+        # An unset national_number (None) should behave like the Java
+        # default of 0, rather than leaking "None" into formatted output
+        # or raising TypeError when truncating.
+        unsetNumber = PhoneNumber(country_code=1)
+        self.assertEqual("0", phonenumbers.national_significant_number(unsetNumber))
+        self.assertEqual("+10", phonenumbers.format_number(unsetNumber, PhoneNumberFormat.E164))
+        self.assertFalse(phonenumbers.truncate_too_long_number(unsetNumber))
+        self.assertEqual(PhoneNumber(country_code=1), unsetNumber)
+        self.assertFalse(phonenumbers.truncate_too_long_number(PhoneNumber()))
+
     def testIsViablePhoneNumber(self):
         self.assertFalse(phonenumberutil._is_viable_phone_number("1"))
         # Only one or two digits before strange non-possible punctuation.
