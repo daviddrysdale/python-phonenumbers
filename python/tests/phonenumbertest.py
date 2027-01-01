@@ -16,9 +16,10 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+import threading
 import unittest
 
-from phonenumbers import PhoneNumber, CountryCodeSource, FrozenPhoneNumber
+from phonenumbers import PhoneNumber, CountryCodeSource, FrozenPhoneNumber, PhoneMetadata
 from phonenumbers.util import to_long
 
 
@@ -210,3 +211,139 @@ class PhoneNumberTest(unittest.TestCase):
         # Coverage test
         frozen_gb_mobile1._mutable = True
         del frozen_gb_mobile1.country_code
+
+    def test_metadata_loader_can_retry_after_failure(self):
+        cases = (
+            ("ZZ_ERR", PhoneMetadata._region_available, PhoneMetadata._region_metadata,
+             PhoneMetadata.register_region_loader,
+             PhoneMetadata.metadata_for_region),
+            ("ZZ_SERR", PhoneMetadata._short_region_available, PhoneMetadata._short_region_metadata,
+             PhoneMetadata.register_short_region_loader,
+             PhoneMetadata.short_metadata_for_region),
+            (99991, PhoneMetadata._country_code_available, PhoneMetadata._country_code_metadata,
+             PhoneMetadata.register_nongeo_region_loader,
+             PhoneMetadata.metadata_for_nongeo_region),
+        )
+        for key, avail, metadata_by_key, register, fetch in cases:
+            calls = []
+            metadata = object()
+
+            def loader(loader_key):
+                calls.append(loader_key)
+                if len(calls) == 1:
+                    raise RuntimeError("metadata load failed")
+                metadata_by_key[loader_key] = metadata
+
+            self.assertIs(fetch(key, metadata), metadata)
+            register(key, loader)
+            try:
+                with self.assertRaises(RuntimeError):
+                    fetch(key)
+                self.assertFalse(PhoneMetadata._metadata_lock.locked())
+                self.assertIs(avail.get(key), loader)
+                self.assertIs(fetch(key), metadata)
+                self.assertIs(fetch(key), metadata)
+                self.assertEqual(calls, [key, key])
+            finally:
+                avail.pop(key, None)
+                metadata_by_key.pop(key, None)
+                if PhoneMetadata._metadata_lock.locked():
+                    PhoneMetadata._metadata_lock.release()
+
+    def test_metadata_loader_runs_once_with_concurrent_readers(self):
+        class ObservedLock(object):
+            def __init__(self, lock):
+                self.lock = lock
+                self.contended = threading.Event()
+
+            def acquire(self):
+                if self.lock.locked():
+                    self.contended.set()
+                self.lock.acquire()
+
+            def release(self):
+                self.lock.release()
+
+        cases = (
+            ("ZZ_CONC", PhoneMetadata._region_available, PhoneMetadata._region_metadata,
+             PhoneMetadata.register_region_loader, PhoneMetadata.metadata_for_region),
+            ("ZZ_SCONC", PhoneMetadata._short_region_available, PhoneMetadata._short_region_metadata,
+             PhoneMetadata.register_short_region_loader, PhoneMetadata.short_metadata_for_region),
+            (99992, PhoneMetadata._country_code_available, PhoneMetadata._country_code_metadata,
+             PhoneMetadata.register_nongeo_region_loader, PhoneMetadata.metadata_for_nongeo_region),
+        )
+        for key, avail, meta_map, register, fetch in cases:
+            calls = []
+            entered = threading.Event()
+            release = threading.Event()
+
+            original_lock = PhoneMetadata._metadata_lock
+            lock = ObservedLock(original_lock)
+            PhoneMetadata._metadata_lock = lock
+            metadata = object()
+
+            def loader(loader_key):
+                calls.append(loader_key)
+                entered.set()
+                if not release.wait(5.0):
+                    raise RuntimeError("test did not release the metadata loader")
+                meta_map[loader_key] = metadata
+
+            register(key, loader)
+            results = [None, None]
+            workers = []
+
+            def worker(index):
+                results[index] = fetch(key)
+
+            try:
+                first = threading.Thread(target=worker, args=(0,))
+                first.start()
+                workers.append(first)
+                self.assertTrue(entered.wait(5.0))
+                second = threading.Thread(target=worker, args=(1,))
+                second.start()
+                workers.append(second)
+                self.assertTrue(lock.contended.wait(5.0))
+                release.set()
+                for thread in workers:
+                    thread.join(5.0)
+                    self.assertFalse(thread.is_alive())
+                self.assertEqual(calls, [key])
+                self.assertEqual(results, [metadata, metadata])
+                self.assertIsNone(avail.get(key))
+            finally:
+                release.set()
+                for thread in workers:
+                    thread.join(5.0)
+                PhoneMetadata._metadata_lock = original_lock
+                avail.pop(key, None)
+                meta_map.pop(key, None)
+
+    def test_load_all_serializes_metadata_loads(self):
+        observed_locked = []
+        reg_key = "ZZ_ALL"
+        cc_key = 99993
+
+        def reg_loader(k):
+            observed_locked.append((k, PhoneMetadata._metadata_lock.locked()))
+            PhoneMetadata._region_metadata[k] = "reg-ok"
+
+        def cc_loader(k):
+            observed_locked.append((k, PhoneMetadata._metadata_lock.locked()))
+            PhoneMetadata._country_code_metadata[k] = "cc-ok"
+
+        orig_region_avail = PhoneMetadata._region_available
+        orig_cc_avail = PhoneMetadata._country_code_available
+        PhoneMetadata._region_available = {reg_key: reg_loader, "ZZ_DONE": None}
+        PhoneMetadata._country_code_available = {cc_key: cc_loader, 99994: None}
+        try:
+            PhoneMetadata.load_all()
+            self.assertEqual(observed_locked, [(reg_key, True), (cc_key, True)])
+            self.assertEqual(PhoneMetadata.metadata_for_region(reg_key), "reg-ok")
+            self.assertEqual(PhoneMetadata.metadata_for_nongeo_region(cc_key), "cc-ok")
+        finally:
+            PhoneMetadata._region_available = orig_region_avail
+            PhoneMetadata._country_code_available = orig_cc_avail
+            PhoneMetadata._region_metadata.pop(reg_key, None)
+            PhoneMetadata._country_code_metadata.pop(cc_key, None)

@@ -278,9 +278,13 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
         if loader is not None:
             # Region metadata is available but has not yet been loaded.  Do so now.
             kls._metadata_lock.acquire()
-            loader(region_code)
-            kls._region_available[region_code] = None
-            kls._metadata_lock.release()
+            try:
+                loader = kls._region_available.get(region_code, None)
+                if loader is not None:
+                    loader(region_code)
+                    kls._region_available[region_code] = None
+            finally:
+                kls._metadata_lock.release()
         return kls._region_metadata.get(region_code, default)
 
     @classmethod
@@ -289,9 +293,13 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
         if loader is not None:
             # Region short number metadata is available but has not yet been loaded.  Do so now.
             kls._metadata_lock.acquire()
-            loader(region_code)
-            kls._short_region_available[region_code] = None
-            kls._metadata_lock.release()
+            try:
+                loader = kls._short_region_available.get(region_code, None)
+                if loader is not None:
+                    loader(region_code)
+                    kls._short_region_available[region_code] = None
+            finally:
+                kls._metadata_lock.release()
         return kls._short_region_metadata.get(region_code, default)
 
     @classmethod
@@ -300,9 +308,13 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
         if loader is not None:
             # Region metadata is available but has not yet been loaded.  Do so now.
             kls._metadata_lock.acquire()
-            loader(country_code)
-            kls._country_code_available[country_code] = None
-            kls._metadata_lock.release()
+            try:
+                loader = kls._country_code_available.get(country_code, None)
+                if loader is not None:
+                    loader(country_code)
+                    kls._country_code_available[country_code] = None
+            finally:
+                kls._metadata_lock.release()
         return kls._country_code_metadata.get(country_code, default)
 
     @classmethod
@@ -328,14 +340,10 @@ class PhoneMetadata(UnicodeMixin, ImmutableMixin):
     def load_all(kls):
         """Force immediate load of all metadata"""
         # Force expansion of contents to lists because we invalidate the iterator
-        for region_code, region_loader in list(kls._region_available.items()):
-            if region_loader is not None:  # pragma no cover
-                region_loader(region_code)
-                kls._region_available[region_code] = None
-        for country_code, cc_loader in list(kls._country_code_available.items()):
-            if cc_loader is not None:
-                cc_loader(country_code)
-                kls._country_code_available[country_code] = None
+        for region_code in list(kls._region_available):
+            kls.metadata_for_region(region_code)
+        for country_code in list(kls._country_code_available):
+            kls.metadata_for_nongeo_region(country_code)
 
     @mutating_method
     def __init__(self,
