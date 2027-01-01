@@ -2937,7 +2937,9 @@ def parse(number, region=None, keep_raw_input=False,
               PhoneNumber object with number (as well as the
               country_code_source field).
     numobj -- An optional existing PhoneNumber object to receive the
-              parsing results
+              parsing results. Its previous contents are cleared once the
+              input has passed the initial viability and region checks, so
+              no fields from an earlier number survive into the result.
     _check_region -- Whether to check the supplied region parameter;
               should always be True for external callers.
 
@@ -2970,6 +2972,12 @@ def parse(number, region=None, keep_raw_input=False,
     if _check_region and not _check_region_for_parsing(national_number, region):
         raise NumberParseException(NumberParseException.INVALID_COUNTRY_CODE,
                                    "Missing or invalid default region.")
+    # Start from a clean object: fields that this parse does not set (an
+    # extension, leading zeros, raw input, a carrier code) must not survive
+    # from a previous number parsed into the same object. Clearing here,
+    # after the checks above, keeps a rejected input from destroying the
+    # caller's previous number.
+    numobj.clear()
     if keep_raw_input:
         numobj.raw_input = number
 

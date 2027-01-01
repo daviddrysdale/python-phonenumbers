@@ -2171,6 +2171,34 @@ class PhoneNumberUtilTest(TestMetadataTestCase):
 
         self.assertEqual(IT_MOBILE, phonenumbers.parse("345 678 901", "IT"))
 
+    def testParseIntoReusedNumberObject(self):
+        # Parsing into an existing object must not leave fields from the
+        # previous number behind.
+        numobj = phonenumbers.parse("+39 06 12345678 ext. 99", "IT",
+                                    keep_raw_input=True)
+        phonenumbers.parse("+1 650-253-0000", "US", numobj=numobj)
+        self.assertEqual(phonenumbers.parse("+1 650-253-0000", "US"), numobj)
+        self.assertTrue(phonenumbers.is_valid_number(numobj))
+        self.assertEqual("+16502530000",
+                         phonenumbers.format_number(numobj, PhoneNumberFormat.E164))
+        # A stale count of leading zeros must not survive either.
+        phonenumbers.parse("+39 006 12345678", "IT", numobj=numobj)
+        self.assertEqual(2, numobj.number_of_leading_zeros)
+        phonenumbers.parse("+39 06 12345678", "IT", numobj=numobj)
+        self.assertEqual(phonenumbers.parse("+39 06 12345678", "IT"), numobj)
+        # An input rejected by the initial checks must leave the previous
+        # number in the object untouched.
+        before = phonenumbers.parse("+39 06 12345678 ext. 99", "IT",
+                                    keep_raw_input=True)
+        numobj = phonenumbers.parse("+39 06 12345678 ext. 99", "IT",
+                                    keep_raw_input=True)
+        with self.assertRaises(NumberParseException):
+            phonenumbers.parse("abc", "US", numobj=numobj)
+        self.assertEqual(before, numobj)
+        with self.assertRaises(NumberParseException):
+            phonenumbers.parse("6502530000", None, numobj=numobj)
+        self.assertEqual(before, numobj)
+
     def testParseNationalNumberArgentina(self):
         # Test parsing mobile numbers of Argentina.
         arNumber = PhoneNumber(country_code=54, national_number=93435551212)
