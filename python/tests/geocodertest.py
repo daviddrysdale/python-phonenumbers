@@ -205,7 +205,7 @@ class PhoneNumberGeocoderTest(unittest.TestCase):
         # Python version extra test - Java looks up the longest prefix in the
         # requested language first, and only falls back to English if that
         # language has no match at all.
-        # '1650960' only has English, but '1650' has German.
+        # In the test metadata, '1650960' only has English, but '1650' has German.
         self.assertEqual("Kalifornien",
                          description_for_number(US_NUMBER2, _GERMAN))
         # Same for zh_TW (mapped to zh_Hant): the shorter zh_Hant prefix wins

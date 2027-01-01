@@ -46,7 +46,8 @@ def _lang_keys(lang, script, region):
     # Possibly fall back to english
     if _may_fall_back_to_english(lang):
         keys.append("en")
-    return keys
+    # Drop repeated keys: without a script, the full locale is also lang, region
+    return [key for idx, key in enumerate(keys) if key not in keys[:idx]]
 
 
 def _prefix_description_for_number(data, longest_prefix, numobj, lang, script=None, region=None):
