@@ -410,7 +410,7 @@ def _contains_only_valid_x_chars(numobj, candidate):
                     return False
             # This is the extension sign case, in which the 'x' or 'X' should
             # always precede the extension number.
-            elif normalize_digits_only(candidate[ii:]) != numobj.extension:
+            elif normalize_digits_only(candidate[ii:]) != (numobj.extension or U_EMPTY_STRING):
                 return False
         ii += 1
     return True
